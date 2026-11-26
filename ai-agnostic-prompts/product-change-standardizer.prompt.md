@@ -13,7 +13,7 @@
 1. `docs/product.md` and `docs/product/*.md` are the single source of truth for Product intent.
 2. Every Product change must update Product documents first, synchronize the Feature plan second, and enter implementation only afterward.
 3. This workflow is the only Product writer. Elicitors and sketchers return structured data; this workflow persists it.
-4. Product documents describe **what**, not **how**. Keep technology choices and implementation details in Coding Rules, code, or implementation notes.
+4. Product documents describe **what**, not **how**. Keep current technical design in `docs/design/`, stable principles in Coding Rules, and complete contracts/schema in the existing API/database documentation. Follow project document boundaries in `docs/coding_rules.md` §1.7.
 5. Never make a Product decision on the user's behalf.
 
 ## Language contract
@@ -55,9 +55,11 @@ Before writing Product documents, read:
 
 Preserve every required section and its semantics. Render human-readable headings and guidance in `document_language`; do not copy canonical English headings into a non-English Product or maintain a localized template tree.
 
+Document boundary contract: a Product module's data-model section describes business objects and relationships, not database schema; the overview module table may describe responsibilities instead of implementation status. Keep observable business constraints when moving their implementation mechanisms into design. An explicitly authorized editorial reorganization follows this workflow without re-eliciting unchanged requirements or generating business Features; synchronize it as editorial. Pure technical changes with unchanged Product meaning update design and the relevant implementation plan instead of adding technical details to Product.
+
 ## Step 1: Confirm Product intent
 
-Restate the requested change in one or two sentences and ask whether to process it as a Product change. This prevents casual discussion from accidentally starting a write workflow.
+Restate the requested change in one or two sentences. Proceed when the user has already requested the change; ask whether to process it as a Product change only when intent is unclear. Casual discussion alone does not authorize a write.
 
 ## Step 2: Load state and choose a route
 
@@ -124,8 +126,8 @@ Before writing, show destructive or foundational changes for a second confirmati
 
 ## Step 6: Synchronize Features
 
-- For an initialized Product with no real Feature plan, a new module, or a large refactor, run `generate-feature-list`.
-- For a small change to an existing module or a Product bug correction, run `sync-feature-list`.
+- Use `generate-feature-list` only when no Feature plan exists or the user explicitly requests complete replacement.
+- With an existing plan, use `sync-feature-list` for incremental changes, including new modules, refactors and editorial reorganization; change size alone is not authorization to replace history.
 
 Wait for the selected workflow to finish and inspect its result. Never report synchronization as successful merely because it was invoked. Do not rewrite completed Feature history; create explicit follow-up work when completed behavior must change.
 

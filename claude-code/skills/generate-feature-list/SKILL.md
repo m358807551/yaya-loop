@@ -48,6 +48,7 @@ Read every relevant input before planning:
 |---|---|
 | `docs/product.md` | Product positioning, users, core loop, module inventory, module dependencies, and Product-wide direction |
 | `docs/product/NN-xxx.md` | Complete module behavior, data and state, UI, audio, values, acceptance criteria, and edge cases |
+| `docs/design/README.md` and relevant `docs/design/*.md` | Current technical mechanisms and constraints; do not infer extra Product scope from implementation detail |
 | `docs/coding_rules.md` | Collaboration contract, architecture rules, and imported engine and language constraints |
 | `docs/coding-rules/engine-rules.md` | Engine rules imported by `docs/coding_rules.md`, when present |
 | `docs/coding-rules/language-rules.md` | Language rules imported by `docs/coding_rules.md`, when present |
@@ -57,6 +58,7 @@ Read in this order:
 1. Read `docs/product.md` to obtain the module inventory and dependency graph.
 2. Read every `docs/product/*.md` module file in the topological order declared by the Product overview.
 3. Read `docs/coding_rules.md` and every engine or language rule file it imports. Treat architecture and technology constraints as hard constraints on granularity and ordering.
+4. Read the design index and relevant design documents when present for implementation dependencies and constraints. Apply document boundaries from Coding Rules §1.7; design does not replace Product as the source of business intent.
 
 If the Product module inventory and the actual module files differ in number, identity, or naming, stop and report the exact mismatch. Do not guess or generate files until the inconsistency is resolved.
 
@@ -67,10 +69,10 @@ If the Product module inventory and the actual module files differ in number, id
 3. **Follow module dependencies.** If module A depends on module B, plan B's core Features before A's dependent Features.
 4. **Follow architecture constraints.** When Coding Rules require data/presentation separation or pure core rules, schedule data and rule behavior before its presentation behavior.
 5. **Fit one AI session.** `small` and `medium` are allowed; any proposed `large` Feature must be split before output.
-6. **Do not overdesign.** Include only behavior committed in Product. Exclude explicitly out-of-scope behavior and edge cases that Product explicitly chooses not to handle.
+6. **Do not overdesign.** Include only behavior committed in Product and explicitly authorized technical tasks justified by design or rules. Exclude explicitly out-of-scope behavior and edge cases that Product explicitly chooses not to handle.
 7. **Describe what plus observable acceptance, never how.** Every acceptance criterion must state how a human or automated check can verify the result; reject adjectives such as “correct” without an observable condition.
 8. **Prefer complete coverage to elegance.** Every committed module behavior and numeric rule needs corresponding Feature coverage.
-9. **Make `source` precise.** Point to the module path and section, for example `product/03-combat.md#Numeric rules`; use `infrastructure` only for infrastructure Features.
+9. **Make `source` precise.** Business Features point to the Product module and section, for example `product/03-combat.md#Numeric rules`; authorized purely technical tasks may reference a design or rules section and must have verifiable technical acceptance without expanding business scope. Use `infrastructure` only for infrastructure Features.
 
 ## Stable JSON schemas
 
@@ -82,6 +84,7 @@ If the Product module inventory and the actual module files differ in number, id
     "generated_from": [
       "docs/product.md",
       "docs/product/**/*.md",
+      "docs/design/**/*.md",
       "docs/coding_rules.md"
     ],
     "generated_at": "<ISO 8601 timestamp>",
@@ -115,7 +118,7 @@ If the Product module inventory and the actual module files differ in number, id
     "<specific observable condition in document_language>",
     "<specific observable condition in document_language>"
   ],
-  "source": "<module path and localized section, or infrastructure>",
+  "source": "<Product, design or rules path and localized section, or infrastructure>",
   "notes": ""
 }
 ```
@@ -133,7 +136,7 @@ If the Product module inventory and the actual module files differ in number, id
 - `id`: start at `F001`, increase sequentially, and preserve three digits. Index IDs, detail IDs, and detail filename stems must match one to one.
 - `depends_on`: include only strict prerequisite Feature IDs. Store it only in the index. The infrastructure Feature has an empty array.
 - `acceptance_criteria`: use concrete manual, visual, or automated checks; do not use adjective-only claims.
-- `source`: point to an existing Product module and section; use `infrastructure` for the infrastructure Feature. For the uncommon cross-module case, identify the primary module.
+- `source`: point to an existing Product section for business tasks, or design/rules section for authorized purely technical tasks; use `infrastructure` for the infrastructure Feature. For the uncommon cross-module case, identify the primary module.
 - `estimated_scope`: store only in the index. `small` fits one implementation and verification session; `medium` fits one session with multiple debugging passes; split every `large` proposal.
 - `status`: initialize every Feature to `pending`. Other stable values—`in_progress`, `done`, `obsolete`, `obsolete_done`, and `blocked`—belong to execution and synchronization workflows. Store status only in the index.
 - `completed_at`: initialize every value to `null` and store it only in the index.
@@ -156,7 +159,7 @@ Before reporting completion, verify every item:
 - [ ] Every committed core behavior in every Product module has Feature coverage.
 - [ ] No explicitly excluded or deliberately unhandled behavior appears in the plan.
 - [ ] Feature order reflects Coding Rules such as data/presentation separation and pure core rules.
-- [ ] Every detail `source` resolves to an existing Product module and section, or is exactly `infrastructure`.
+- [ ] Every detail `source` resolves to an existing Product, design or rules section appropriate to its scope, or is exactly `infrastructure`.
 - [ ] Every referenced dependency ID exists.
 - [ ] Every initial status is `pending`, every `completed_at` is `null`, and every detail `notes` is `""`.
 - [ ] `docs/feature-list-revisions.json` is exactly the empty revision-log structure.

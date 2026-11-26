@@ -6,7 +6,7 @@
 
 Yaya Loop is a development workflow for long-running AI-assisted software projects.
 
-It breaks Product requirements into small, bounded, independently verifiable Features so an AI works toward one explicit objective at a time. Product documents, Coding Rules, automated checks, human acceptance, and independent code review turn those individual sessions into a development loop that can keep running as the project grows.
+It breaks Product requirements into small, bounded, independently verifiable Features so an AI works toward one explicit objective at a time. Product documents, Coding Rules, automated acceptance, and independent code review turn those individual sessions into a development loop that can keep running as the project grows.
 
 **Product → Feature → Implement → Verify → Review → Ship → Next Feature ↺**
 
@@ -83,7 +83,7 @@ This does not mean that someone with no software knowledge can complete any comp
 
 The aim is more practical:
 
-> **Reduce the technology stack's grip on the developer, so natural language, durable rules, and human verification can provide long-term control even when the low-level implementation is unfamiliar.**
+> **Reduce the technology stack's grip on the developer, so natural language, durable rules, and criterion-level verification can provide long-term control even when the low-level implementation is unfamiliar.**
 
 ---
 
@@ -135,7 +135,7 @@ Yaya Loop turns responsibilities that would otherwise depend on the AI's discret
 | The AI expands the requested change | Feature scope and acceptance criteria set the boundary |
 | Earlier design decisions are forgotten | Coding Rules preserve long-term engineering constraints |
 | A new session does not know what happened last time | Feature state, Progress, notes, and handoff records preserve context |
-| Passing tests is treated as completion | **Explicit human acceptance is required** |
+| Passing tests is treated as completion | **Criterion-level automated acceptance and independent review are required** |
 | The feature works but the codebase gets worse | A fresh-context Code Smell Scan runs before completion |
 | The AI skips the workflow and commits anyway | Hooks and Git gates provide additional admission checks |
 
@@ -167,11 +167,11 @@ Machines should verify what machines are good at, including:
 - unit tests; and
 - project-specific static checks.
 
-Behavior that requires observation or Product judgment still needs human acceptance.
+Behavior that cannot be verified automatically requires a user decision; unverified core behavior blocks completion. Subjective judgment must never be fabricated from test results.
 
-**Without explicit confirmation from the user, an AI must not mark a Feature `done`.**
+**Every criterion needs passing evidence, except explicitly approved non-core deferrals; independent review must also pass.**
 
-After human acceptance, the current changes are reviewed for structural problems. The Code Smell Scan must run in a fresh-context agent or an equivalent independent context that reloads the Coding Rules and inspects the Feature's actual diff. If independent review is unavailable, the Feature cannot be completed.
+After automated acceptance, the current changes are reviewed for structural problems. The Code Smell Scan must run in a fresh-context agent or an equivalent independent context that reloads the Coding Rules and inspects the Feature's actual diff. If independent review is unavailable, the Feature cannot be completed.
 
 Findings are classified as:
 
@@ -198,7 +198,7 @@ Yaya Loop focuses on a different problem:
 | A Prompt goes directly into code | Requirements enter Product and Feature state first |
 | The AI decides the change boundary | The Feature explicitly limits the current scope |
 | The chat carries most of the context | Repository documents preserve long-term state |
-| Passing tests may be treated as complete | Human acceptance is mandatory |
+| Passing tests may be treated as complete | Automated acceptance is mandatory |
 | Move to the next Prompt as soon as the code runs | Code review and smell scanning still happen before Done |
 | Prompt → Prompt → Prompt | Feature → Verify → Done → Next |
 
@@ -328,7 +328,7 @@ Once requirements are ready:
 
 `Do the next Feature.`
 
-The AI loads the required context, confirms scope, implements the Feature, runs automated verification, and waits for human acceptance.
+The AI loads the required context, confirms scope, implements the Feature, runs criterion-level automated verification, and proceeds to independent review within the authorized scope.
 
 Only after acceptance and the Code Smell Scan does the Feature become Done.
 
@@ -486,13 +486,15 @@ The rest of this README explains how Yaya Loop preserves state and constrains ex
 
 ## Core documents
 
-A target project maintains three kinds of long-term state:
+A target project maintains distinct kinds of long-term state:
 
 | Document | Meaning |
 | --- | --- |
 | `docs/product.md` + `docs/product/*.md` | **What:** What should the Product do? |
 | `docs/feature-list.json` + `docs/features/F0XX.json` | **Todo:** What exactly should happen now and later? |
-| `docs/coding_rules.md` | **How:** What implementation constraints apply? |
+| `docs/coding_rules.md` | **Principles:** What stable implementation constraints apply? |
+| `docs/design/` | **Design:** What significant mechanisms and tradeoffs apply? |
+| Existing API/schema documentation | **Contracts:** What interfaces and data definitions must callers follow? |
 
 The Feature index remains lightweight. Detailed Feature state is loaded on demand so a growing project does not force every new session to reread its entire history.
 
@@ -504,14 +506,14 @@ Durable Product, Feature, and Progress prose uses the target project's configure
 
 `execute-next-feature` uses fixed Stages 0–8:
 
-**Preflight → Resource and dependency checks → Start → Implement with focused commits → Automated verification → Human acceptance → Fresh-context Code Smell Scan → Done → Handoff**
+**Preflight → Resource and dependency checks → Start → Implement with focused commits → Automated verification → Automated acceptance → Fresh-context Code Smell Scan → Done → Handoff**
 
 Important constraints include:
 
 1. Do not expand the current Feature's scope without approval.
 2. Stop and resolve requirement ambiguity instead of guessing.
-3. An AI must never mark a Feature Done by itself.
-4. Human acceptance does not replace the Code Smell Scan.
+3. An AI may mark a Feature Done only after verified acceptance and independent review.
+4. Automated acceptance does not replace the Code Smell Scan.
 5. A Feature cannot complete while any `must_fix` finding remains.
 6. The completion commit must contain the required admission evidence.
 7. Do not work directly on `main` or `master`.
@@ -592,3 +594,11 @@ Report security issues privately according to [`SECURITY.md`](./SECURITY.md).
 [MIT License](./LICENSE)
 
 You may use, copy, modify, and distribute this project commercially. Redistributions of the project or a substantial portion of it must retain the copyright and license notice.
+
+## Unreleased workflow defaults
+
+Already-authorized work starts after the resource plan without another approval. Resume in-progress work by default. Run focused checks and independent review per Feature, and `test_cmd` once on the final code at authorized batch end; record explicit user deferrals separately. Documentation-only work uses relevant documentation checks. Stage numbering remains 0–8; Stage 5 is automated acceptance.
+
+Product, design, stable rules, contracts and execution evidence have separate responsibilities. Existing plans use incremental synchronization even for new modules and large refactors; replacement requires explicit authorization. See [document boundaries](./methodology/07-document-boundaries.md) and [upgrade guidance](./upgrade-notes.md).
+
+Backend projects default to `views -> logic -> models`, with business actions in command objects. Frontend commands organize multi-step business actions behind thin UI adapters; rendering, local UI state and pure calculations remain idiomatic framework code. Existing justified architecture is preserved. These changes are unreleased; the latest published version remains v0.2.0.

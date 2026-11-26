@@ -39,3 +39,7 @@ This module installs and exposes Yaya Loop's workflow in greenfield and existing
 ## Change history
 
 - 2026-08-26: Added the initial reverse-engineered module definition and self-hosting boundary.
+
+## Business-action defaults
+
+New backend projects receive a usable default separating request handling, business operations and persistence, with explicit transaction ownership. New frontend projects receive a business-operation boundary for coordinated user actions while retaining idiomatic rendering, local state and lifecycle behavior. Neither default forces unnecessary wrappers or migration of a justified existing architecture. The rule library must label unfinished stack-specific sections honestly.

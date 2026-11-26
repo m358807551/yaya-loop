@@ -76,3 +76,7 @@ When the boundary is unclear, use `product-change-standardizer`; it owns the rou
 - Do not describe numeric behavior with subjective terms such as “high damage”; provide a formula or concrete value.
 - Do not use subjective acceptance language such as “renders smoothly”; state an observable threshold or outcome.
 - Do not put speculative future ideas in active Product requirements. Keep them in a separate `docs/ideas.md` until approved as Product intent.
+
+## Document boundaries
+
+See [Product, design and planning boundaries](./07-document-boundaries.md). Read relevant existing design when generating, synchronizing or implementing Features. Technical sources do not authorize new business scope.

@@ -1,6 +1,6 @@
 # Execute one Feature · portable prompt
 
-> Use this workflow to execute the next, current, or specified Feature through implementation, verification, human acceptance, independent review, completion, and handoff. English triggers: do the next Feature, implement F007, continue the task. 中文触发：做下一个 feature、实现 F007、继续推进任务、开始干活。
+> Use this workflow to execute the next, current, or specified Feature through implementation, verification, automated acceptance, independent review, completion, and handoff. English triggers: do the next Feature, implement F007, continue the task. 中文触发：做下一个 feature、实现 F007、继续推进任务、开始干活。
 >
 > Copy everything from `# Execute one Feature` onward into your AI coding agent. It is behaviorally identical to the native Claude Code Skill.
 
@@ -23,7 +23,7 @@ This is a mandatory Stage 0–8 workflow. Skipping a stage or its entry gate is 
 
 1. Do not expand scope without approval. Implement only the current Feature and its acceptance criteria.
 2. Stop on material ambiguity. Record the question in Progress and ask instead of guessing.
-3. Never mark a Feature `done` without explicit human acceptance, a passing fresh-context scan, and completion evidence.
+3. Never mark a Feature `done` without criterion-level acceptance evidence, applicable static checks, a passing fresh-context scan, and completion evidence.
 4. Do not work on `main` or `master`.
 5. Do not run force operations, `reset --hard`, history rewriting, or other destructive Git operations.
 6. Prefix every placeholder with `_placeholder_` and register it in Feature notes.
@@ -37,17 +37,18 @@ This is a mandatory Stage 0–8 workflow. Skipping a stage or its entry gate is 
 **Output:** one eligible Feature, a ready environment, a committed rule snapshot, and fixed exit evidence.
 
 1. Read `docs/feature-list.json`; if absent, route to `generate-feature-list` and stop.
-2. If any Feature is `in_progress`, ask whether to resume it or abandon it before selecting another.
+2. If any Feature is `in_progress`, resume it by default. Do not abandon it or select unrelated work without user direction.
 3. Use a user-specified ID, or select the first `pending` Feature whose dependencies are all `done`. If none is eligible, explain whether work is complete, blocked, or obsolete.
 4. If `estimated_scope` is `large`, stop and require decomposition through `sync-feature-list`.
-5. Run `git status` and `git branch --show-current`. Stop on `main` or `master`. For a dirty tree, ask whether the user will commit, stash, or restore; do not perform the choice without authorization, and do not continue Stage 0 until the dirty state and the user's choice are resolved.
+5. Run `git status` and `git branch --show-current`. Stop on `main` or `master`. For a dirty tree, inspect provenance and the recorded Feature baseline. Resume documented changes belonging to the current authorized Feature without discarding or reinitializing them. Preserve unrelated changes; stop and ask if ownership is unclear or changes conflict with this Feature. Never commit, stash, or restore unrelated work without authorization.
 6. Load required context:
    - `docs/progress.md`, when present;
    - the selected `docs/features/F0XX.json` in full;
    - `docs/product.md` and every Product module relevant to the Feature;
+   - `docs/design/README.md` and relevant design documents when present;
    - relevant `docs/coding_rules.md` sections and every imported engine/language rule needed by the Feature;
    - the `notes` of every completed dependency Feature.
-7. Treat the committed files now loaded as the current Feature's rule snapshot.
+7. Resolve acceptance policy from the committed Coding Rules and `acceptance_mode`. New projects default to `automated-tests`; `human-review` or explicit manual requirements add a human acceptance gate after the matrix. Missing configuration in an existing project does not authorize removing its manual gate: follow its current rules until migration is authorized. Reject an unknown mode and resolve it with the user. For a new Feature, treat the committed files now loaded as its rule snapshot. On resume, retain the original recorded rule snapshot; do not substitute newer rules without explicit user direction. If the original baseline is missing or ambiguous, resolve it before proceeding.
 8. Report the Feature ID/title, dependencies, and branch, then emit this fixed block in the current conversation language. Rule quotations and line numbers must be real:
 
 ```text
@@ -72,7 +73,7 @@ Do not enter Stage 1 before emitting this report.
 
 **Entry:** Stage 0 completed.
 
-**Output:** a start-work checklist explicitly approved by the user.
+**Output:** a resource and change plan within the already-authorized scope; no additional start-work approval.
 
 1. List every required image, audio file, font, configuration dataset, third-party dependency, and editor/engine action the AI cannot perform.
 2. Mark each resource:
@@ -80,17 +81,18 @@ Do not enter Stage 1 before emitting this report.
    - missing or uncertain: offer pausing for the user, using a visible `_placeholder_` recorded in notes, or skipping this Feature and returning to Stage 0.
 3. List every file expected to be added or modified and whether the change is focused or a rewrite. Flag unexpected changes outside the core area.
 4. Estimate commit count and purpose.
-5. Present the checklist and wait for explicit approval. Do not modify implementation files before approval.
+5. Present the checklist and proceed within the user-authorized scope. Do not repeat approval requests for settled decisions. Choose the simplest established approach for minor technical choices; record significant design decisions. Stop for material product ambiguity, unavailable core resources or expanded scope.
 
 ## Stage 2: mark work started
 
-**Entry:** the user approved Stage 1.
+**Entry:** Stage 1 established a feasible plan within authorized scope.
 
 **Output:** index status is `in_progress`; Progress records the start.
 
-1. Change only the index status to `in_progress`.
-2. Archive prior Current work and Progress under History with a timestamp; set Current work to the Feature; reset Progress to `Started at <ISO 8601 timestamp>`; preserve Context notes.
-3. A `chore(F0XX): start feature` commit is optional and omitted by default unless the maintainer prefers it.
+1. On a new Feature, change only the index status to `in_progress`. On resume, keep the original start baseline, progress, acceptance evidence and batch records; do not reset or archive active work. Continue at the first unfinished stage and rerun checks invalidated by changes.
+2. For a new Feature only: Archive prior Current work and Progress under History with a timestamp; set Current work to the Feature; reset Progress to `Started at <ISO 8601 timestamp>`; preserve Context notes. Record the Feature-start commit and rule-snapshot commit in the new active Progress.
+3. Record the already-authorized batch scope, whether this is its final Feature, and any pending full-suite run or explicit deferral. Never enlarge a batch to postpone testing.
+4. A `chore(F0XX): start feature` commit is optional and omitted by default unless the maintainer prefers it.
 
 ## Stage 3: implement
 
@@ -119,31 +121,29 @@ Allowed types are `feat`, `fix`, `refactor`, `test`, `docs`, and `chore`.
 
 **Entry:** implementation completed.
 
-**Output:** automated results and a human-verification checklist.
+**Output:** criterion-level evidence and a separate batch full-suite status.
 
-1. Classify each acceptance criterion as machine-verifiable or human-verifiable.
-2. Read and synchronously run `static_check_cmd` from `docs/methodology-config.json`. Use its configured timeout for commands that can hang; never treat a background process as completed verification.
-3. On any automated failure, return to Stage 3 and repair it; do not enter Stage 5.
-4. Give one concrete human-verification instruction per observable criterion and ask the user to report every result.
+1. Classify the actual impact. Documentation-only changes alter prose, formatting, examples or their validation without changing business implementation, API contracts, schemas, runtime configuration or dependencies. Check relevant structure, links, examples and contract consistency; run affected documentation checks when needed. Do not start a database or business service for wording-only changes, or run unrelated business suites or project-wide static checks. File extensions alone do not determine impact.
+2. For implementation changes, read and synchronously run `static_check_cmd` from `docs/methodology-config.json`, plus focused tests covering every acceptance criterion and affected boundary. Record selection rationale, commands, results and code baseline. Respect configured timeouts; never treat a background process as completed verification.
+3. Run `test_cmd` once on the final code of the authorized implementation batch. A single Feature is one batch. Intermediate Features need focused verification, not repeated full-suite runs. If the command is missing, establish the real project regression command before batch completion; never invent a passing result or silently skip it.
+4. Only an explicit user instruction may defer the full suite. Preserve the instruction, unverified scope, reason and catch-up timing in Progress and relevant Feature notes; read this pending record when continuing and do not silently drop it. A scheduled or deferred suite is not a pass. A documentation-only batch does not trigger a business suite. If the authorized batch includes implementation work, its pending full suite remains due on the final batch baseline even when the last Feature is documentation-only; run it at that boundary unless explicitly deferred.
+5. Build an acceptance matrix: each criterion -> test/check name or explicit human verification -> actual result. Prefer automated checks; when a criterion inherently requires human judgment, present the exact observation for user verification and record their explicit result. Never relabel an unsupported criterion as passed. Request explicit approval for a non-core deferral and record why; unavailable core verification or unresolved product judgment blocks completion.
+6. On any automated failure, return to Stage 3 and repair it before acceptance.
 
-Automated evidence never replaces human acceptance.
+## Stage 5: automated acceptance
 
-## Stage 5: human acceptance
+**Entry:** Stage 4 produced applicable checks and the acceptance matrix.
 
-**Entry:** Stage 4 supplied the checklist.
+**Output:** criterion-level acceptance evidence. Claim human or end-to-end acceptance only for checks actually performed that way.
 
-**Output:** an explicit human decision.
-
-1. Wait for the user.
-2. Explicit confirmation of all items enters Stage 6.
-3. A failed item is recorded in Progress; return to Stage 3, preserve existing commits and `in_progress`, then repeat verification after repair.
-4. For an ambiguous response, ask whether any criterion remains unmet. Record an explicitly accepted minor deferral in notes; repair a material gap.
-
-Never infer acceptance from tests or confidence.
+1. Every criterion must have passing automated evidence or an explicit human verification result for inherently non-automatable judgment, except an explicitly user-approved non-core deferral. Core behavior cannot be deferred to make a Feature done. For documentation, relevant structural and contract checks are the evidence; do not create artificial business tests.
+2. Print the matrix and state full-suite status separately: passed, scheduled for batch end, or explicitly deferred. An intermediate Feature may complete with the suite scheduled; the final Feature of any batch containing implementation work requires a passing final-baseline full suite unless explicitly deferred by the user.
+3. Proceed without a second human acceptance gate when these requirements hold. For `human-review` or a retained manual policy, present the checklist and wait for explicit acceptance before Stage 6. User-requested manual acceptance remains binding; never infer a subjective product decision from tests or confidence.
+4. A failed or uncovered criterion returns to Stage 3; preserve `in_progress` and existing evidence.
 
 ## Stage 6: fresh-context code-smell scan
 
-**Entry:** explicit Stage 5 acceptance.
+**Entry:** Stage 5 automated acceptance requirements hold.
 
 **Output:** independent JSON review, zero remaining blockers, durable suggestions, and exact gate evidence.
 
@@ -186,12 +186,12 @@ The reviewer returns only valid JSON:
 
 ### 6.2 Process review
 
-1. Repair every `must_fix` in the main context, using an independent focused `refactor(F0XX): <summary>` commit for each finding, and rerun `static_check_cmd` synchronously.
-2. A repair must not silently change accepted behavior. If it may, ask the user and return to Stage 3, then repeat Stages 4–6.
+1. Repair every `must_fix` in the main context, using an independent focused `refactor(F0XX): <summary>` commit for each finding, and rerun the applicable Stage 4 checks synchronously. After review fixes, the final batch suite must cover the final implementation baseline unless explicitly deferred.
+2. A repair must not silently change accepted behavior. If it may, return to Stage 3 and repeat Stages 4–6; ask the user when it changes authorized product scope or a previously accepted manual result.
 3. Re-scan until `must_fix` is empty.
 4. Append each `suggest` to Feature notes with a `TODO` prefix. Summarize `acceptable` only in the report.
 
-Do not continue while the post-repair `static_check_cmd` is failing. Remain in Stage 6, repair the failure, rerun verification, and re-scan before emitting pass evidence.
+Do not continue while an applicable post-repair check is failing. Remain in Stage 6, repair the failure, rerun verification, and re-scan before emitting pass evidence.
 
 ### 6.3 Report and evidence
 
@@ -222,13 +222,13 @@ Even when all three arrays are empty, emit the report and final evidence line an
 
 1. Set index `status` to `done` and `completed_at` to the current ISO 8601 timestamp.
 2. Append implementation decisions, placeholders/replacement guidance, omitted edges, handoff information, and `TODO`-prefixed Stage 6 suggestions to the detail `notes`.
-3. Archive Current work and Progress under History with completion time; clear active sections.
+3. Archive Current work and Progress under History with completion time; clear active sections while preserving pending batch verification or deferral records. Record the actual batch status in Feature notes; `done` does not imply a pending full suite passed.
 4. Commit explicit paths with:
 
 ```text
 chore(F0XX): mark feature as done
 
-Acceptance criteria all verified by human review.
+Acceptance criteria verified; automated and explicit manual evidence and approved non-core deferrals recorded in notes.
 Code smell scan: pass (feature: F0XX, must_fix: 0, suggest: <N>, acceptable: <M>)
 <optional durable completion note>
 ```
@@ -244,7 +244,7 @@ Code smell scan: pass (feature: F0XX, must_fix: 0, suggest: <N>, acceptable: <M>
 
 1. Read the latest lightweight index and find the first `pending` Feature whose dependencies are all `done`.
 2. Report the completed Feature, commit count, placeholder count, next eligible Feature, and reasonable choices such as continuing, broader review, or a maintainer-controlled milestone.
-3. Stop. Start the next Feature only when the user has explicitly authorized continuation.
+3. Stop by default (`pause_after_each_feature: true`). Start the next Feature only when the user has explicitly authorized continuation. A false setting does not authorize new scope; continue only inside a previously authorized batch.
 
 ## Git permissions
 
@@ -272,15 +272,15 @@ If Git fails, stop and report the original error without unapproved recovery.
 ```text
 Stage 0  Preflight and fixed exit report
    ↓
-Stage 1  Resource/dependency checklist → human approval
+Stage 1  Resource/dependency checklist within authorized scope
    ↓
 Stage 2  Mark in_progress and initialize Progress
    ↓
 Stage 3  Implement with atomic commits
    ↓
-Stage 4  Run static_check_cmd and prepare human checks
+Stage 4  Run applicable checks; build criterion matrix; batch suite when due
    ↓
-Stage 5  Obtain explicit human acceptance
+Stage 5  Validate automated acceptance and separate batch status
    ↓
 Stage 6  Independent fresh-context scan → must_fix: 0 evidence
    ↓

@@ -6,7 +6,7 @@
 
 Yaya Loop 是一套面向长期 AI 编程的开发工作流。
 
-它把产品需求拆成大量边界清晰、可以独立验收的 Feature，让 AI 一次只推进一个明确目标；同时通过产品文档、编码规则、自动检查、人工验收和代码审查，让一次次 AI 编程形成可以长期运行的开发闭环。
+它把产品需求拆成大量边界清晰、可以独立验收的 Feature，让 AI 一次只推进一个明确目标；同时通过产品文档、编码规则、自动化验收和独立代码审查，让一次次 AI 编程形成可以长期运行的开发闭环。
 
 **Product → Feature → Implement → Verify → Review → Ship → Next Feature ↺**
 
@@ -141,7 +141,7 @@ AI 每次只需要读取完成当前 Feature 真正需要的那部分上下文�
 | AI 擅自扩大修改范围 | Feature 明确 Scope 和 Acceptance Criteria |
 | AI 忘记之前的设计原则 | Coding Rules 保存长期工程约束 |
 | 新会话不知道上次发生了什么 | Feature 状态、Progress、Notes 和 Handoff 保存上下文 |
-| 测试通过就宣布完成 | **必须经过人工验收** |
+| 测试通过就宣布完成 | **逐条自动化验收与独立复审** |
 | 功能能跑，但代码越来越烂 | 完成前进行 Fresh-context Code Smell Scan |
 | AI 跳过流程直接提交 | Hook / Git Gate 提供额外准入检查 |
 
@@ -177,11 +177,11 @@ AI 每次只需要读取完成当前 Feature 真正需要的那部分上下文�
 * 单元测试；
 * 项目自己的静态检查命令。
 
-但是需要真实观察和产品判断的行为，仍然需要人工验收。
+无法自动验证或需要产品判断的事项必须交由用户决定；核心行为未验证时不得完成。
 
-**没有用户明确确认，AI 不能自行把 Feature 标记为 Done。**
+**验收标准必须有通过证据，只有用户明确同意的非核心项可以延期；独立复审仍须通过。**
 
-人工验收通过之后，还需要检查这一轮代码有没有引入新的结构问题。
+自动化验收通过之后，还需要检查这一轮代码有没有引入新的结构问题。
 
 Code Smell Scan 必须由 fresh-context Agent 或等价的独立上下文执行：重新读取 Coding Rules，再独立检查当前 Feature 的实际改动。如果无法完成独立审查，这个 Feature 就不能完成。
 
@@ -212,7 +212,7 @@ Yaya Loop 更关心的是：
 | Prompt 直接进入代码 | 需求先进入 Product / Feature |
 | AI 自己判断修改范围 | Feature 明确限制当前范围 |
 | 当前会话承担大量上下文 | 项目文档保存长期状态 |
-| 测试通过就可能宣布完成 | 必须经过人工验收 |
+| 测试通过就可能宣布完成 | 逐条自动化验收与独立复审 |
 | “能跑”以后继续下一个 Prompt | 完成前还有 Code Review / Smell Scan |
 | Prompt → Prompt → Prompt | Feature → Verify → Done → Next |
 
@@ -361,7 +361,7 @@ Yaya Loop 会先把变化同步到 Product，再增量更新对应 Feature。
 
 `做下一个 Feature。`
 
-AI 会读取当前需要的上下文，确认范围，实现功能，执行自动验证，然后等待人工验收。
+AI 会读取当前需要的上下文，确认范围，实现功能，执行自动验证，然后在授权范围内继续独立复审。
 
 验收和 Code Smell Scan 通过后，Feature 才进入 Done。
 
@@ -547,14 +547,14 @@ Product、Feature 和 Progress 中持久化的自然语言内容使用目标项�
 
 `execute-next-feature` 使用固定的 Stage 0–8：
 
-**前置检查 → 资源与依赖预检 → 标记开工 → 实现与细粒度 Commit → 自动验证 → 人工验收 → Fresh-context Code Smell Scan → Done → Handoff**
+**前置检查 → 资源与依赖预检 → 标记开工 → 实现与细粒度 Commit → 自动验证 → 自动化验收 → Fresh-context Code Smell Scan → Done → Handoff**
 
 其中有几条重要约束：
 
 1. 不擅自扩大当前 Feature 的修改范围；
 2. 遇到需求歧义时停止猜测；
-3. AI 不能自行把 Feature 标记为 Done；
-4. 人工验收通过后仍然需要完成 Code Smell Scan；
+3. AI 只有在逐条验收及独立复审通过后才能把 Feature 标记为 Done；
+4. 自动化验收通过后仍然需要完成 Code Smell Scan；
 5. `must_fix` 没有清零，Feature 不能完成；
 6. 完成 Commit 必须留下对应的准入证据；
 7. 不直接在 `main` / `master` 上工作；
@@ -637,3 +637,11 @@ Yaya Loop 仍然处于早期阶段。
 [MIT License](./LICENSE)
 
 允许使用、复制、修改和商用；再分发本项目或其实质部分时，请保留版权与许可声明。
+
+## 尚未发布的流程默认值
+
+已授权任务列出资源与修改计划后直接开工，不重复确认；默认恢复进行中的 Feature。每项执行专项验证和独立复审，授权批次结束后统一执行最终代码的全量 `test_cmd`；明确延期须记录依据、范围和补跑时机，不能写成通过。纯文档变更只做相关文档检查。阶段编号仍为 0–8，第 5 阶段改为自动化验收。
+
+Product、技术设计、稳定规范、完整契约及执行证据分别维护。已有任务计划采用增量同步，新模块或大重构也不自动重建历史。详见[文档职责](./methodology/07-document-boundaries.md)与[升级说明](./upgrade-notes.md)。
+
+后端默认 `views -> logic -> models`，业务操作采用命令对象。前端对多步骤业务操作使用命令，组件负责展示和交互适配；渲染、简单状态和纯计算保持框架惯用写法。这些变更尚未发布，最近发布版本仍为 v0.2.0。

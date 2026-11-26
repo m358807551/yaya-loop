@@ -8,6 +8,21 @@
 
 An upgrade changes the installed workflow integration. It must not silently rewrite the target project's Product, Feature history, Progress, or project-specific Coding Rules.
 
+## Unreleased · Automated delivery and document boundaries
+
+The latest release remains v0.2.0. This working-tree update does not publish, tag or overwrite a target project's policy automatically.
+
+- Stage numbering stays 0–8. Stage 1 plans within existing authorization without a second approval; Stage 5 uses criterion-level automated acceptance. Resume in-progress work by default. Product judgment and unavailable core verification still require user input.
+- Every implementation Feature needs focused tests, applicable static checks and independent review. The configured `test_cmd` runs once on the final baseline at the end of an authorized batch, including review fixes. Explicit user deferrals retain scope and catch-up timing; done does not imply a pending suite passed.
+- Documentation-only work uses relevant documentation and contract checks without unrelated services, full business suites or project-wide static checks. Independent review is unchanged.
+- Product, design, stable rules, complete contracts and execution evidence have distinct responsibilities. Existing plans use incremental synchronization for new modules and refactors; editorial relocation creates no business Features and never justifies discarding history.
+- Backend defaults are views -> logic -> models and command objects for business actions. Frontend commands apply to coordinated business actions, not every UI callback or calculation. Keep established justified architecture.
+
+For a new project, Bootstrap records `acceptance_mode: automated-tests`, `pause_after_each_feature: true`, and the real full-suite `test_cmd`. For an existing project, first show the semantic change and obtain authorization unless already supplied. Preserve explicit manual-acceptance policies, custom commands and unknown configuration fields; update only authorized fields with a JSON-aware edit. A missing `test_cmd` must be resolved before an implementation batch can complete; it is never an implicit pass. Projects may keep required manual checks through their Coding Rules or `acceptance_mode: human-review`; unknown modes require clarification. A missing mode preserves the established policy. `pause_after_each_feature: false` never authorizes scope beyond an explicitly authorized batch. Do not silently overwrite their filled rules or apply new gates retroactively to an active Feature.
+
+Update the canonical Methodology, both workflow surfaces, generated rules and relevant tests together. The Feature schemas, status values, IDs, paths and `Code smell scan: pass` protocol remain compatible; add `docs/design/**/*.md` to source metadata during the next authorized synchronization without rewriting completed detail history. No Hook change is needed: Hooks validate review evidence, not acceptance quality. Verify the acceptance matrix and batch state explicitly in the workflow.
+
+
 ## Before upgrading
 
 1. Read the version recorded by the target project:

@@ -6,7 +6,7 @@ This module converts durable Product intent into a dependency-ordered queue of s
 
 ## Core flows
 
-1. Read the complete Product and relevant Coding Rules.
+1. Read the complete Product, relevant technical design and Coding Rules.
 2. Decompose observable behavior into Features that fit within one agent session.
 3. Store a lightweight index separately from lazily loaded Feature details.
 4. Incrementally synchronize Product changes without discarding completed history.
@@ -24,9 +24,11 @@ This module converts durable Product intent into a dependency-ordered queue of s
 1. Every planned Feature has an ID, bounded observable outcome, dependency list, scope estimate, and acceptance criteria.
 2. No final Feature has `estimated_scope` set to `large`.
 3. Dependencies only point to existing earlier Features and contain no cycles.
-4. Feature details identify the Product section that justifies the work.
+4. Business Feature details identify their Product source; authorized technical tasks may reference design or rules and need verifiable technical acceptance.
 5. Incremental synchronization preserves completed Features and records why new, revised, blocked, or obsolete work changed.
 6. Index IDs, detail filenames, and the recorded Feature count remain consistent.
+
+Existing plans use incremental synchronization, including new modules and large refactors. Generate a replacement only when no plan exists or the user explicitly requests replacement. Authorized editorial relocation preserves history and creates no business Features.
 
 ## Edge cases
 
@@ -35,5 +37,7 @@ This module converts durable Product intent into a dependency-ordered queue of s
 - Natural-language quotation must never produce invalid JSON.
 
 ## Change history
+
+- 2026-11-26: Authorized automated delivery, batch verification, document boundaries and history-preserving synchronization.
 
 - 2026-08-26: Added the initial reverse-engineered module definition.

@@ -31,7 +31,7 @@
 Layer 1 lives in the main `coding_rules.md`, prefilled from `methodology/templates/coding_rules.md.tmpl`. It covers:
 
 - seven collaboration disciplines: avoid over-design, confirm ambiguity before acting, work in small steps, preserve project consistency, disclose uncertainty, respect rejected decisions, and do not expand scope without approval
-- workflow constraints: use `execute-next-feature`, never let the AI self-accept a Feature, and follow the Git safety protocol
+- workflow constraints: use `execute-next-feature`, require criterion-level acceptance evidence, and follow the Git safety protocol
 - delivery reporting: change summary, impact, intentionally omitted work, and verification guidance
 - explicit disclosure when a rule must be deviated from
 
@@ -130,3 +130,13 @@ docs/
 - Keep all three project files focused. Let fresh-context code-smell scans reveal demonstrated gaps before adding more rules.
 - Prefer the highest layer that accurately owns a rule. For example, a general event-naming rule belongs in Layer 2 rather than in Godot-specific guidance.
 - If a rule is repeatedly bypassed, either revise the rule or align the codebase. Do not preserve permanent contradiction.
+
+## Document boundaries
+
+See [Product, design and planning boundaries](./07-document-boundaries.md). Read relevant existing design when generating, synchronizing or implementing Features. Technical sources do not authorize new business scope.
+
+## Backend and frontend defaults
+
+[Backend rules](../coding-rules-library/engines/backend-service.md) default to views -> logic -> models: thin transport adapters, business command objects and focused persistence access. The top-level command owns the transaction and nested commands join it.
+
+[Frontend rules](../coding-rules-library/engines/web-frontend.md) apply commands to coordinated business actions, with UI and API/state adapters at explicit boundaries. Pure calculations, rendering and simple local state do not require command classes. Preserve justified framework conventions; do not force a wholesale rewrite.

@@ -117,7 +117,7 @@ class FeatureSyncWorkflowTests(unittest.TestCase):
             "Source-path corrections",
             "Match with user prior",
             "Decisions required",
-            "Do not modify any file before Stage 3 confirmation",
+            "Do not modify any file before Stage 3 establishes authorization",
         ):
             with self.subTest(invariant=invariant):
                 self.assertIn(invariant, body)

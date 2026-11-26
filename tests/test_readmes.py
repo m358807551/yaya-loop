@@ -39,7 +39,7 @@ class ReadmeInternationalizationTests(unittest.TestCase):
                 "连续开发几十个、几百个 Feature 之后，项目还能不能继续维护？",
             ),
             ("Product → Feature → Implement", "Product → Feature → Implement"),
-            ("**Explicit human acceptance is required**", "**必须经过人工验收**"),
+            ("**Criterion-level automated acceptance and independent review are required**", "**逐条自动化验收与独立复审**"),
             (
                 "must run in a fresh-context agent or an equivalent independent context",
                 "必须由 fresh-context Agent 或等价的独立上下文执行",

@@ -13,7 +13,7 @@
 ## 1.1 Collaboration discipline
 
 1. **Avoid over-design.** Use the smallest complexity that satisfies current requirements. Do not add unused interfaces, unneeded patterns, or speculative extension points unless the user explicitly requests extensibility.
-2. **Confirm before acting on ambiguity.** When requirements are unclear or have multiple reasonable interpretations, state the current understanding and ask focused questions before writing substantial code.
+2. **Resolve material ambiguity.** Ask when an unresolved choice changes business scope. Within authorized scope, use the simplest established technical approach and state significant assumptions; do not repeatedly confirm settled decisions or invent speculative mechanisms.
 3. **Work in small steps.** Keep one change focused on one objective. Do not mix opportunistic refactoring into a bug fix or add behavior during a refactor.
 4. **Prefer consistency over personal improvement.** Existing naming, directory structure, and established patterns are the project standard. Do not replace them merely because another approach appears more elegant.
 5. **Disclose uncertainty honestly.** Mark uncertain APIs, version differences, and platform behavior as needing verification. Never invent an answer.
@@ -22,8 +22,8 @@
 
 ## 1.2 Workflow constraints
 
-- Every Feature implementation must use the complete `execute-next-feature` workflow. Do not skip preflight, automated verification, human acceptance, fresh-context review, or completion evidence.
-- An AI must not mark a Feature `done` without explicit spoken or written human acceptance.
+- Every Feature implementation must use the complete `execute-next-feature` workflow. Do not skip preflight, automated verification, automated acceptance, fresh-context review, or completion evidence.
+- An AI must not mark a Feature `done` without criterion-level passing automated evidence (or explicit user verification of inherently non-automatable judgment), applicable static checks and independent review. Only explicitly approved non-core criteria may be deferred; unverified core behavior blocks completion.
 - A Feature that changes Yaya Loop workflow rules follows the committed rules that existed when it started. Newly committed rules govern the next Feature and do not retroactively alter the current Feature's gates.
 - The AI may make workflow-compliant commits on a branch other than `main` or `master`. Push, merge, reset, history rewriting, and other high-risk operations require explicit human authorization or remain prohibited by the workflow.
 - Every placeholder must use the `_placeholder_` prefix and be recorded in the Feature notes.
@@ -53,6 +53,32 @@ A deviation is allowed only when:
 - a mandatory platform or engine convention conflicts with a general preference
 
 The AI must identify the rule and reason, for example: `This implementation deviates from Coding Rules section X because Y.`
+
+---
+
+
+## 1.5 Documentation-only verification
+
+Documentation-only changes alter prose, formatting, examples or their checks without changing implementation, API contracts, database schema, runtime configuration or dependencies. Check affected structure, links, examples and contract consistency. Run relevant documentation checks when needed; do not run unrelated business suites, project-wide static checks or services for wording-only work. Classify by impact, not extension. Independent review still applies.
+
+## 1.6 Authorized batches and verification
+
+A batch is the scope the user already authorized for continuous delivery; a single Feature is one batch. Do not expand it to delay tests. Each implementation Feature needs focused criterion and affected-boundary tests, applicable static checks, and independent review. Run the configured `test_cmd` once on the final implementation baseline at batch end, including review fixes. Record baseline, commands and actual results separately from per-Feature acceptance. Only explicit user direction can defer the full suite; preserve its scope, instruction and catch-up timing in Progress and Feature notes across handoffs. Never describe scheduled or deferred verification as passed. Documentation-only batches use section 1.5. A mixed batch still owes its final implementation regression even if its last Feature changes only documentation; preserve and execute that pending run unless explicitly deferred.
+
+## 1.7 Document responsibilities and update boundaries
+
+| Document | Responsibility | Update trigger |
+| --- | --- | --- |
+| Product overview and modules | Roles, behavior, business rules and observable acceptance | Authorized business meaning changes |
+| `docs/design/README.md` and topic documents | Current significant mechanisms, boundaries, constraints and tradeoffs | A meaningful design changes |
+| Coding Rules | Stable collaboration, architecture and coding principles | A lasting rule changes |
+| Existing API and database documentation | Complete contracts and schema definitions | Contract or schema changes |
+| Decision records, when present | Significant choices, rationale and supersession | A decision merits long-term traceability |
+| Feature and Progress | Implementation plan, evidence and pending work | Planning or execution changes |
+
+Product data models describe business objects and relationships, not SQL tables, routes or classes. Keep observable constraints such as precision, ordering and duplicate-operation outcomes in Product; put their implementation mechanisms in design. Organize design by stable topic, not by commit; do not duplicate full API contracts or explain every function. Routine local choices need no design document. Read existing design when present; create it only when significant mechanisms need documentation.
+
+Business changes update Product before synchronizing Features. Authorized technical tasks may source design or rules and use technical acceptance criteria without inventing Product behavior. Moving existing technical text out of Product with unchanged meaning is editorial: preserve references and Feature history, create no business Feature, and do not regenerate the plan merely because the diff is large. Existing plans always use incremental synchronization unless the user explicitly requests replacement. Do not infer new product scope from current code or technical design.
 
 ---
 

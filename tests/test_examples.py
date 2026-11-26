@@ -103,7 +103,10 @@ class ExampleProjectTests(unittest.TestCase):
             config,
             {
                 "document_language": "en",
-                "static_check_cmd": "npm run typecheck && npm test",
+                "static_check_cmd": "npm run typecheck",
+                "test_cmd": "npm test",
+                "acceptance_mode": "automated-tests",
+                "pause_after_each_feature": True,
                 "engine": "web-frontend",
                 "language": "typescript",
                 "kit_version": "0.2.0",

@@ -39,6 +39,7 @@ Synchronization watches:
 
 - `docs/product.md` for Product-wide intent, module inventory, dependencies, and direction;
 - every `docs/product/NN-xxx.md` module file for behavior, data and state, UI, audio, values, acceptance, and edge cases;
+- `docs/design/README.md` and `docs/design/*.md` for current technical mechanisms and constraints; design is not an independent source of unapproved Product scope;
 - `docs/coding_rules.md` and its imported engine and language rules for collaboration, architecture, and technology constraints.
 
 Between synchronizations, module files may be added, deleted, renamed—including numeric-prefix changes—or modified. The diff analysis must handle all four cases.
@@ -48,7 +49,7 @@ Between synchronizations, module files may be added, deleted, renamed—includin
 1. Identify source changes from Git diff, not AI inference, so every update remains precise and traceable.
 2. Treat the Feature plan as an append-only ledger. Removal changes status to `obsolete` or `obsolete_done`; revision of a `done` Feature creates a new Feature.
 3. Never modify a `done` Feature's `id`, `description`, or `acceptance_criteria`. Do not revise its implemented behavior in place; use the status-specific new-Feature rules below. The only other permitted changes are the explicit removal status and note updates or source-path correction defined in Stage 4.
-4. Never modify Feature-list files before explicit user confirmation in Stage 3.
+4. Never modify Feature-list files before Stage 3 establishes authorization. Already-authorized editorial-only relocation uses the exception below; substantive changes still require explicit confirmation of the proposed actions.
 5. Work only on a non-`main`, non-`master` branch. Before applying changes, the working tree must contain no unrelated modifications.
 6. Never place an unescaped `"` inside a Feature-list JSON string. Escape it as `\"`, or use natural quotation marks appropriate to `document_language` when they cannot be mistaken for JSON delimiters.
 7. After writing any Feature-list JSON, validate `docs/feature-list.json`, `docs/feature-list-revisions.json`, and every affected `docs/features/F0XX.json` with `python3 -m json.tool <path> > /dev/null`.
@@ -102,6 +103,9 @@ git diff -M HEAD -- docs/product/
 
 git diff <anchor> HEAD -- docs/coding_rules.md docs/coding-rules/
 git diff HEAD -- docs/coding_rules.md docs/coding-rules/
+
+git diff <anchor> HEAD -- docs/design/
+git diff HEAD -- docs/design/
 ```
 
 `-M` is mandatory for module paths so a rename such as `02-foo.md` to `03-foo.md` is not misclassified as one deletion plus one addition.
@@ -114,6 +118,8 @@ Use the user prior and actual diff to classify every hunk:
 - **Substantive revision:** changed behavior, value, condition, or meaning.
 - **Substantive removal:** removed behavior, newly explicit exclusion, or deleted module.
 - **Editorial adjustment:** wording, formatting, typo, or pure rename with unchanged meaning. It produces no Feature change.
+
+Document boundaries follow Coding Rules §1.7. Moving existing technical content from Product into design is editorial when business meaning and implementation remain unchanged. A design change requiring implementation is substantive even if Product behavior stays the same; record the technical task without inserting implementation details into Product. For a user-authorized editorial reorganization, preserve completed Feature history and use the existing authorization without repeating a confirmation request. Large relocation diffs alone do not require regeneration.
 
 A path rename with unchanged content is editorial. A rename plus content change has both a path correction and the appropriate substantive classification.
 
@@ -171,7 +177,7 @@ Render the report in the current conversation language while preserving these se
 
 ### 2.6 Stop before writing
 
-Stage 2 only reports. Do not modify any file before Stage 3 confirmation.
+Stage 2 only reports. Do not modify any file before Stage 3 establishes authorization, including its narrow editorial-only exception.
 
 ## Stage 3: user review and decision
 
@@ -179,17 +185,17 @@ Stage 2 only reports. Do not modify any file before Stage 3 confirmation.
 
 **Output:** an explicit decision for every proposed change.
 
-Offer three choices:
+For an already-authorized editorial-only reorganization with unchanged business meaning, implementation and Feature scope, show the report and cite the existing authorization; proceed without asking again. Preserve history and create no business Features. This exception does not cover substantive changes, unresolved decisions or the missing-anchor migration gate. Otherwise offer three choices:
 
 1. Confirm all proposed actions and proceed.
 2. Adjust named actions; revise the report and ask for confirmation again.
 3. Cancel synchronization; stop without modifying files.
 
-Never enter Stage 4 without explicit confirmation.
+Never enter Stage 4 without explicit confirmation or the recorded editorial-only authorization described above.
 
 ## Stage 4: apply confirmed changes
 
-**Entry:** the user confirmed the final Stage 3 report, and source Markdown is committed separately.
+**Entry:** Stage 3 has explicit confirmation or recorded editorial-only authorization, and source Markdown is committed separately.
 
 **Output:** a consistent index and affected detail files. Every addition or revision must update the correct sides together.
 
@@ -207,7 +213,7 @@ Never enter Stage 4 without explicit confirmation.
 - Use the next never-used ID after the highest historical ID. Never reuse an ID left by an obsolete Feature.
 - Initialize `status` to `pending`, `completed_at` to `null`, and detail `notes` to `""`.
 - When a Feature expands a capability supplied by a `done` Feature, say so in its description.
-- Point `source` to the precise module path and section.
+- For business behavior, point `source` to the precise Product module and section. For an authorized purely technical task, reference its design or rules section and define verifiable technical acceptance; do not infer extra business scope.
 - Write all new human-readable values in `document_language`.
 
 ### Removals
@@ -252,7 +258,7 @@ For each dependent Feature identified in Stage 2.4:
 1. Update `meta.total_features` and set `meta.generated_at` to the synchronization timestamp. Keep `meta.generated_from` exactly:
 
 ```json
-["docs/product.md", "docs/product/**/*.md", "docs/coding_rules.md"]
+["docs/product.md", "docs/product/**/*.md", "docs/design/**/*.md", "docs/coding_rules.md"]
 ```
 
 2. Append this stable object to `docs/feature-list-revisions.json`; do not write it into index metadata:
@@ -286,7 +292,7 @@ For each dependent Feature identified in Stage 2.4:
 - [ ] Every new ID was never used before.
 - [ ] Every `depends_on` ID exists.
 - [ ] No dependency points to `obsolete` or `obsolete_done`; any unavoidable case was raised before writing.
-- [ ] Every non-historical detail `source` resolves to an existing module file and section after renames.
+- [ ] Every non-historical detail `source` resolves to its Product, design or rules file and section after renames (or the existing `infrastructure` marker), with source type matching the task scope.
 - [ ] The last revision entry contains the correct `synced_at_commit`.
 - [ ] `meta.total_features`, index length, and detail-file count are equal.
 - [ ] The index, revision log, and every affected detail pass `python3 -m json.tool`.
@@ -329,7 +335,7 @@ Do not automatically start another Feature. Wait for the user's instruction.
 | Condition | Required response |
 |---|---|
 | No anchor can be found | Offer whole-document comparison, disclose reduced precision, and require confirmation |
-| More than about 50% of source lines changed, or more than three module files were added or removed | Pause and recommend smaller synchronizations or explicit `generate-feature-list` regeneration |
+| More than about 50% of source lines changed, or more than three module files were added or removed | For substantive changes, pause and recommend smaller synchronizations or explicit regeneration; an authorized editorial relocation with unchanged meaning follows the editorial exception in §2.2 |
 | Diff and user prior conflict materially | Pause, enumerate mismatches, and ask the user to check for unintended source edits |
 | Product module inventory and actual files differ | Pause, list the discrepancy, and require Product repair rather than guessing |
 | Any index, detail, or revision JSON is invalid, including unescaped quotes | Stop and report the original error; do not auto-repair the data |

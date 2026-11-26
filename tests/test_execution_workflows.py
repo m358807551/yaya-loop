@@ -56,7 +56,7 @@ class ExecutionWorkflowTests(unittest.TestCase):
             2: "mark work started",
             3: "implement",
             4: "self-verification",
-            5: "human acceptance",
+            5: "automated acceptance",
             6: "fresh-context code-smell scan",
             7: "mark complete",
             8: "handoff",
@@ -79,7 +79,7 @@ class ExecutionWorkflowTests(unittest.TestCase):
             "git status",
             "git branch --show-current",
             "commit, stash, or restore",
-            "do not continue Stage 0 until the dirty state and the user's choice are resolved",
+            "stop and ask if ownership is unclear or changes conflict with this Feature",
             "selected `docs/features/F0XX.json` in full",
             "the `notes` of every completed dependency Feature",
             "=== Stage 0 exit report ===",
@@ -87,8 +87,8 @@ class ExecutionWorkflowTests(unittest.TestCase):
             "Do not enter Stage 1 before emitting this report",
             "image, audio file, font, configuration dataset, third-party dependency",
             "`_placeholder_` recorded in notes",
-            "wait for explicit approval",
-            "Do not modify implementation files before approval",
+            "no additional start-work approval",
+            "proceed within the user-authorized scope",
         ):
             with self.subTest(invariant=invariant):
                 self.assertIn(invariant, body)
@@ -96,7 +96,7 @@ class ExecutionWorkflowTests(unittest.TestCase):
     def test_implementation_and_verification_contracts_are_preserved(self):
         body = self.body()
         for invariant in (
-            "Change only the index status to `in_progress`",
+            "change only the index status to `in_progress`",
             "Archive prior Current work and Progress",
             "preserve Context notes",
             "A `chore(F0XX): start feature` commit is optional",
@@ -104,11 +104,11 @@ class ExecutionWorkflowTests(unittest.TestCase):
             "<type>(F0XX): <imperative summary>",
             "`feat`, `fix`, `refactor`, `test`, `docs`, and `chore`",
             "stage explicit paths rather than `git add .` or `git add -A`",
-            "Read and synchronously run `static_check_cmd`",
+            "read and synchronously run `static_check_cmd`",
             "never treat a background process as completed verification",
             "On any automated failure, return to Stage 3",
-            "Automated evidence never replaces human acceptance",
-            "Never infer acceptance from tests or confidence",
+            "Core behavior cannot be deferred",
+            "never infer a subjective product decision from tests or confidence",
         ):
             with self.subTest(invariant=invariant):
                 self.assertIn(invariant, body)
@@ -146,9 +146,9 @@ class ExecutionWorkflowTests(unittest.TestCase):
             "Code smell scan: pass (feature: F0XX, must_fix: 0, suggest: <N>, acceptable: <M>)",
             "If review fails, times out, returns invalid JSON, or cannot read rules, stop",
             "Even when all three arrays are empty, emit the report and final evidence line",
-            "Do not continue while the post-repair `static_check_cmd` is failing",
+            "Do not continue while an applicable post-repair check is failing",
             "Remain in Stage 6, repair the failure, rerun verification, and re-scan",
-            "Acceptance criteria all verified by human review.",
+            "Acceptance criteria verified; automated and explicit manual evidence and approved non-core deferrals recorded in notes.",
         ):
             with self.subTest(invariant=invariant):
                 self.assertIn(invariant, body)

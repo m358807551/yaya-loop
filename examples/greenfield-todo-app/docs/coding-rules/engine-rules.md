@@ -37,5 +37,5 @@
 ## 6. Verification
 
 - Cover data utilities with unit tests and user-observable component behavior with Testing Library tests.
-- Run `npm run typecheck && npm test` before requesting human acceptance.
+- Run `npm run typecheck` and focused tests for each implementation Feature; run `npm test` on the final code at the authorized batch end. Apply the documentation-only exception in Coding Rules. Acceptance requires criterion-level evidence and independent review.
 - Verify keyboard submission, empty input, the 200-character limit, completion toggling, clearing completed Todos, and persistence at the Feature that introduces each behavior.

@@ -29,6 +29,8 @@ The maintainer describes intent in natural language. The agent asks only questio
 4. Each module contains concrete acceptance criteria and explicitly excluded edge cases.
 5. A change remains traceable through module history and subsequent Feature synchronization.
 
+Product records business intent, design records significant mechanisms, Coding Rules record stable principles, and API/schema documentation records complete contracts. Moving technical detail out of Product without changing meaning is editorial; purely technical implementation tasks do not require inventing Product changes.
+
 ## Edge cases
 
 - Existing projects may require reverse engineering and human correction before their Product is trustworthy.
@@ -36,5 +38,7 @@ The maintainer describes intent in natural language. The agent asks only questio
 - Product and implementation may temporarily disagree during migration; the discrepancy must be surfaced explicitly.
 
 ## Change history
+
+- 2026-11-26: Authorized automated delivery, batch verification, document boundaries and history-preserving synchronization.
 
 - 2026-08-26: Added the initial reverse-engineered module definition.

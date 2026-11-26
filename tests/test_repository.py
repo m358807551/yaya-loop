@@ -173,7 +173,7 @@ class RepositoryTests(unittest.TestCase):
         overview = contents["00-overview.md"]
         for invariant in (
             "product-change-standardizer",
-            "explicit human acceptance",
+            "criterion-level automated acceptance",
             "Code smell scan: pass",
             "must_fix: 0",
             "verbatim relevant Coding Rules and source line numbers",
@@ -194,7 +194,7 @@ class RepositoryTests(unittest.TestCase):
             "pending`, `in_progress`, `done`, `obsolete`, `obsolete_done`, or `blocked",
             "must not depend on a Feature whose numeric ID is greater",
             "Do not emit `large`",
-            "explicit human acceptance",
+            "criterion-level automated acceptance",
             "zero remaining `must_fix` findings",
         ):
             with self.subTest(schema_invariant=invariant):
@@ -245,22 +245,22 @@ class RepositoryTests(unittest.TestCase):
                 self.assertRegex(execution, rf"(?m)^## Stage {stage}: ")
 
         required_invariants = (
-            "Use the committed rule snapshot from Feature start",
+            "Use the committed workflow and Coding Rules snapshot loaded at Feature start",
             "=== Stage 0 exit report ===",
             "with verbatim text and line numbers",
-            "Do not modify implementation files before the user approves",
-            "run it synchronously",
-            "An AI must never infer acceptance",
-            "This stage is mandatory even for small or documentation-only Features",
-            "Use a fresh-context sub-agent or equivalent independent context",
+            "proceed within the user-authorized scope",
+            "read and synchronously run `static_check_cmd`",
+            "never infer a subjective product decision",
+            "This stage is mandatory for every Feature, including documentation-only work",
+            "Delegate to a fresh-context agent",
             "must_fix",
             "suggest",
             "acceptable",
-            "If independent review fails, times out, returns invalid JSON",
-            "do not introduce behavior changes after human acceptance",
-            "repeat Stages 4 through 6 after the repair",
+            "If review fails, times out, returns invalid JSON",
+            "ask the user when it changes authorized product scope",
+            "repeat Stages 4–6",
             "must not silently change accepted behavior",
-            "Do not start the next Feature automatically unless the user has explicitly authorized",
+            "Start the next Feature only when the user has explicitly authorized continuation",
             "reset --hard",
         )
         for invariant in required_invariants:
@@ -358,7 +358,7 @@ class RepositoryTests(unittest.TestCase):
         for filename in expected_files - {"godot.md"}:
             content = (engines / filename).read_text(encoding="utf-8")
             with self.subTest(stub=filename):
-                self.assertIn("**Incomplete stub:**", content)
+                self.assertIn("**Partially specified:**" if filename in {"backend-service.md", "web-frontend.md"} else "**Incomplete stub:**", content)
                 self.assertIn("TODO:", content)
 
         godot = (engines / "godot.md").read_text(encoding="utf-8")
@@ -437,7 +437,7 @@ class RepositoryTests(unittest.TestCase):
         for filename in expected_files - {"gdscript.md"}:
             content = (languages / filename).read_text(encoding="utf-8")
             with self.subTest(stub=filename):
-                self.assertIn("**Incomplete stub:**", content)
+                self.assertIn("**Partially specified:**" if filename in {"backend-service.md", "web-frontend.md"} else "**Incomplete stub:**", content)
                 self.assertIn("TODO:", content)
 
         required_stub_topics = {
@@ -853,11 +853,11 @@ class RepositoryTests(unittest.TestCase):
                 self.assertIn(invariant, standardizer)
 
         self.assertIn(
-            "an initialized Product with no real Feature plan, a new module, or a large refactor, run `generate-feature-list`",
+            "Use `generate-feature-list` only when no Feature plan exists or the user explicitly requests complete replacement",
             standardizer,
         )
         self.assertIn(
-            "a small change to an existing module or a Product bug correction, run `sync-feature-list`",
+            "With an existing plan, use `sync-feature-list` for incremental changes, including new modules, refactors and editorial reorganization",
             standardizer,
         )
 

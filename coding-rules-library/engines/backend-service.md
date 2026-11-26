@@ -1,11 +1,16 @@
 # Backend service best practices
 
-> **Incomplete stub:** Complete each TODO section with the AI before treating this as project-tested guidance.
+> **Partially specified:** Layering, commands and transaction ownership below are defaults. Complete the remaining TODO sections with the project; they are not validated production policy.
 > **Applies to:** REST, GraphQL, and RPC services implemented in any language.
 
 ## 1. Core model and project structure
 
-TODO: Choose between business-domain organization, such as DDD-style modules, and technical layers such as controller, service, and repository. Define route-file boundaries.
+Default to views -> logic -> models. Domain modules may contain these layers; the names describe responsibilities rather than requiring a framework rewrite.
+
+- Views parse and validate transport input, resolve caller identity, invoke one top-level business command and map its result to a response. They must not access persistence models directly or own business decisions.
+- Logic owns business rules, orchestration and transaction boundaries. Organize each business action as a command object with one public `do`, `run` or `execute` method, chosen consistently in the project. A command may compose other commands; dependencies and inputs are explicit. Keep HTTP request/response objects out of logic.
+- Models own persistence mapping and focused data access; they must not coordinate business workflows. Logic may call external clients through explicit dependencies.
+- Pure calculations and trivial stateless utilities remain functions. Avoid empty command wrappers or a new class for every database operation. Preserve a justified existing architecture rather than forcing a migration solely to match directory names.
 
 ## 2. Request lifecycle
 
@@ -13,7 +18,9 @@ TODO: Define middleware order, propagation of request-scoped context such as tra
 
 ## 3. Persistence
 
-TODO: Decide when to use an ORM or native SQL, where transactions begin and end, how connection pools are configured, and how migration tools and history are managed.
+The top-level business command owns the transaction. Nested commands join an explicitly passed unit of work/session and must not commit independently. Do not hold a database transaction across unrelated network I/O; define failure, retry and consistency boundaries for workflows crossing external systems.
+
+TODO: Choose ORM/native SQL, pool configuration, migrations and project-specific concurrency/idempotency guarantees.
 
 ## 4. Error handling and logging
 
@@ -33,7 +40,9 @@ TODO: Select token-bucket, leaky-bucket, or sliding-window rate limiting; define
 
 ## 8. Testing
 
-TODO: Define unit versus integration test boundaries, contract tests, and per-test data isolation through schemas or transaction rollback.
+Test business commands independently of HTTP adapters. Test actual persistence and transaction boundaries through integration checks; replace external clients at explicit boundaries.
+
+TODO: Choose the test database, isolation strategy and transport/contract checks.
 
 ## 9. Anti-pattern checklist
 

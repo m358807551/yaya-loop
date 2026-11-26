@@ -206,12 +206,17 @@ Before entering either branch, confirm that `DOCUMENT_LANGUAGE` is loaded from `
    - 对 `languages/` 做同样的事，生成 `docs/coding-rules/language-rules.md`。
 
 5. **记录静态检查命令**：
+   New projects use automated acceptance and authorized-batch verification. Discover the existing regression command from project scripts or CI; ask only when it cannot be determined. Persist `test_cmd` as the full-suite command, `acceptance_mode` as `automated-tests`, and `pause_after_each_feature` as `true` unless the user selects another policy. Missing core tests must be implemented, not treated as passing. For existing projects preserve explicit acceptance and verification policies; apply the migration guidance in `upgrade-notes.md` before changing them.
+
    问用户：「我之后实现 feature 时，要跑哪个命令做静态检查？例如 `npm run typecheck` / `cargo check` / `mypy .` / `tsc --noEmit`。这个命令必须能快速反馈类型/语法错误，且能在 30 秒内完成。」
    读取 STEP 0.5 已创建或更新的 `docs/methodology-config.json`，把下面列出的 Bootstrap 管理字段合并到现有 JSON 对象中。**只更新这些字段，必须保留已确认的 `document_language` 和所有未知字段；不得通过重建配置将现有配置覆盖或遗漏。** 如果文件不存在，则先创建空 JSON 对象 `{}`。合并完成后必须包含：
    ```json
    {
      "document_language": "<DOCUMENT_LANGUAGE>",
      "static_check_cmd": "<用户答案>",
+     "test_cmd": "<project full-suite command>",
+     "acceptance_mode": "automated-tests",
+     "pause_after_each_feature": true,
      "engine": "<X>",
      "language": "<Y>",
      "kit_version": "<KIT>/kit-version.txt 的内容",
@@ -219,10 +224,13 @@ Before entering either branch, confirm that `DOCUMENT_LANGUAGE` is loaded from `
      "bootstrap_mode": "greenfield | legacy"
    }
    ```
+   The object above illustrates a NEW project only. For an existing project, keep its explicit `acceptance_mode`, `pause_after_each_feature`, `static_check_cmd` and `test_cmd` unless their replacement was authorized. Discover existing commands before asking again. Preserve a missing mode and its established manual policy until migration is authorized; do not fill new automated defaults merely to match this example.
    上面的对象只展示必需字段，不代表配置文件只允许包含这些字段。使用 JSON-aware edit 更新现有对象，不要用整文件模板覆盖它。
    验证：`python3 -m json.tool docs/methodology-config.json > /dev/null`
 
 6. **生成 feature-list（必须在 coding rules 之后）**：
+   Read relevant existing `docs/design/` as constraints, without deriving new business scope from it. Generate only when no plan exists or replacement is explicitly requested; otherwise use incremental synchronization. Do not create empty design documents merely to satisfy a checklist.
+
    - **greenfield**：按 CLI 类型启动 generate-feature-list，让它读取 `docs/product.md`、`docs/product/*.md` 与刚创建的 `docs/coding_rules.md`，输出 `docs/feature-list.json`、`docs/features/F0XX.json` 和 `docs/feature-list-revisions.json`。
    - **legacy**：基于 STEP 2b 已确认的候选清单生成同样三类文件。已实现能力全部标为 `done`，`completed_at` 填当前 ISO 时间戳，`notes` 写 `Implemented before bootstrap; reverse-engineered from code at commit <git rev-parse HEAD>`；前瞻待办标为 `pending`。
    - 生成后立即按 `methodology/02-feature-list-schema.md` 做 JSON、id ↔ 文件名、`meta.total_features` 和依赖方向自检。

@@ -26,6 +26,7 @@ Human-readable JSON values must follow `document_language`. Keys, schema structu
     "generated_from": [
       "docs/product.md",
       "docs/product/**/*.md",
+      "docs/design/**/*.md",
       "docs/coding_rules.md"
     ],
     "generated_at": "2026-05-23T05:46:48Z",
@@ -93,8 +94,8 @@ Each Feature has one detail file:
 | --- | --- | --- |
 | `id` | string | Must match the index entry and the file stem. |
 | `description` | string | Two to four sentences describing an observable outcome: What, not How. |
-| `acceptance_criteria` | string[] | Concrete statements describing how a human can verify completion; subjective adjectives are insufficient. |
-| `source` | string | Exact Product module and heading, such as `product/04-building.md#wooden-wall`; use `infrastructure` for infrastructure work. |
+| `acceptance_criteria` | string[] | Concrete statements describing how automated checks verify completion or identifying a required human judgment; subjective adjectives are insufficient. |
+| `source` | string | Exact Product module and heading for business work, or design/rules section for an authorized technical task; use `infrastructure` for infrastructure work. |
 | `notes` | string | Initially empty. On completion, record implementation decisions, placeholders, deferred work, and non-blocking smell findings. |
 
 ---
@@ -142,7 +143,7 @@ pending ──(a prerequisite unexpectedly becomes invalid)──→ blocked
 
 - `obsolete` means the Feature was retired before implementation.
 - `obsolete_done` means the behavior was implemented and later removed through Product evolution. The distinction preserves traceability because related code may still exist.
-- An AI must not perform the `in_progress` to `done` transition without explicit human acceptance and a completed fresh-context smell scan with zero remaining `must_fix` findings.
+- An AI must not perform the `in_progress` to `done` transition without criterion-level automated acceptance and a completed fresh-context smell scan with zero remaining `must_fix` findings.
 
 ---
 
@@ -198,7 +199,7 @@ An index entry without a detail file, or a detail file without an index entry, i
 3. **Follow module dependencies.** Deliver the core behavior of a prerequisite module before dependent modules.
 4. **Follow Coding Rules architecture.** For example, when data and presentation are separated, deliver the data behavior before its presentation or interaction.
 5. **Do not emit `large`.** Decompose an oversized Feature until every final entry is `small` or `medium`.
-6. **Do not over-design.** Generate only behavior explicitly required by Product documents; omit speculation and explicitly deferred edge cases.
+6. **Do not over-design.** Generate only behavior explicitly required by Product documents and authorized technical tasks justified by design or rules; omit speculation and explicitly deferred edge cases.
 7. **Describe What and observable acceptance, not How.**
 
 ## Workflow ownership
@@ -211,3 +212,7 @@ An index entry without a detail file, or a detail file without an index entry, i
 | Select one recorded smell | `pick-refactor-smell` | Reads Feature notes and does not modify the Feature plan. |
 
 Claude Code integrations live under `claude-code/skills/`; portable Prompt versions live under `ai-agnostic-prompts/`.
+
+## Document boundaries
+
+See [Product, design and planning boundaries](./07-document-boundaries.md). Read relevant existing design when generating, synchronizing or implementing Features. Technical sources do not authorize new business scope.

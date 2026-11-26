@@ -55,5 +55,7 @@
 
 ## 8. Completion
 
-- Automated checks do not replace human acceptance of observable documentation and workflow behavior.
+- New Features use criterion-level automated acceptance and applicable checks; unverified core behavior blocks completion. User-requested manual acceptance remains binding.
+- This workflow-changing Feature retains the prior committed completion gate until the maintainer accepts the result; do not retroactively self-accept it.
+- Apply the document boundaries and batch verification contract in `methodology/templates/coding_rules.md.tmpl` sections 1.5–1.7.
 - Complete the Feature-specific code-smell review and leave the required stable evidence before marking a Feature done.

@@ -1,48 +1,49 @@
 # 03 · The eight-stage execute-next-feature loop
 
-> This is the tool-independent specification for `execute-next-feature`. The Claude Code Skill and the agent-agnostic Prompt derive from the same behavior; only tool syntax and project-specific static-check configuration differ.
+> Stage 0 is preflight; Stages 1–8 form the delivery loop. Skill and portable Prompt must preserve this behavior.
+
+This is a mandatory Stage 0–8 workflow. Skipping a stage or its entry gate is a workflow violation.
+
+## Language and rule-snapshot contract
+
+1. Read `document_language` from `docs/methodology-config.json`. Resolve missing, invalid, or migration-sensitive configuration through `methodology/05-document-language.md` before writing durable project knowledge.
+2. Use the language of the user's current message for conversation, reports, questions, and verification instructions.
+3. Write durable Feature notes, Progress entries and history, acceptance records, TODOs, and handoff state in `document_language`.
+4. Keep JSON keys, enum values, Feature IDs, paths, commands, commit types, timestamps, and evidence strings language-neutral and exactly as specified here.
+5. With `document_language: en` and a Chinese conversation, converse in Chinese but persist English project knowledge. With `document_language: zh-CN` and an English conversation, converse in English but persist Simplified Chinese project knowledge.
+6. Use the committed workflow and Coding Rules snapshot loaded at Feature start. If this Feature changes workflow rules, those changes govern the next Feature, not the Feature implementing them.
 
 ## Global rules
 
-These rules apply in every stage:
-
-1. **Do not expand scope without approval.** Implement only the current Feature and its acceptance criteria.
-2. **Stop on material ambiguity.** Record the question in Progress and ask the user instead of guessing.
-3. **An AI must not mark a Feature `done` on its own.** Completion requires explicit human acceptance in Stage 5, a passing fresh-context scan in Stage 6, and gate evidence in the Stage 7 commit.
-4. **Do not work on `main` or `master`.** Every implementation commit belongs on a working branch.
-5. **Do not run destructive Git operations.** Force operations, `reset --hard`, and history rewriting are prohibited.
-6. **Make placeholders explicit.** Every placeholder uses the `_placeholder_` prefix and is recorded in the Feature notes.
-7. **Keep Feature JSON valid.** JSON string values must escape double quotes as specified in [02-feature-list-schema.md](./02-feature-list-schema.md), and every write must be checked with `python3 -m json.tool <path> > /dev/null`.
-8. **Use the committed rule snapshot from Feature start.** If the current Feature changes Yaya Loop workflow rules, those changes govern the next Feature; they do not retroactively change the stages or completion gates of the Feature implementing them.
-
----
+1. Do not expand scope without approval. Implement only the current Feature and its acceptance criteria.
+2. Stop on material ambiguity. Record the question in Progress and ask instead of guessing.
+3. Never mark a Feature `done` without criterion-level acceptance evidence, applicable static checks, a passing fresh-context scan, and completion evidence.
+4. Do not work on `main` or `master`.
+5. Do not run force operations, `reset --hard`, history rewriting, or other destructive Git operations.
+6. Prefix every placeholder with `_placeholder_` and register it in Feature notes.
+7. Escape double quotes in Feature JSON strings and validate every written index or detail with `python3 -m json.tool <path> > /dev/null`.
+8. Use the three-file structure: the lightweight index at `docs/feature-list.json`, details at `docs/features/F0XX.json`, and the synchronization-owned revision log at `docs/feature-list-revisions.json`. This workflow does not read or write the revision log.
 
 ## Stage 0: preflight and exit report
 
-**Entry condition:** The user requests execution of the next, current, or specified Feature.
+**Entry:** the user requests the next, current, or specified Feature.
 
-**Output:** One eligible Feature is selected, the environment and committed rule snapshot are ready, and the fixed exit report proves that relevant rules were read.
+**Output:** one eligible Feature, a ready environment, a committed rule snapshot, and fixed exit evidence.
 
-### Procedure
-
-1. Read `docs/feature-list.json`. If it does not exist, tell the user to run `generate-feature-list` and stop.
-2. Check for a Feature with `status = in_progress`. If one exists, ask whether to resume it or abandon it before selecting another.
-3. Select the Feature:
-   - If the user specified an ID, select it.
-   - Otherwise, select the first `pending` Feature whose `depends_on` entries are all `done`.
-   - If none is eligible, explain whether all work is complete, prerequisites are blocked, or remaining Features are obsolete.
-4. Inspect `estimated_scope`. If it is `large`, stop and require decomposition through `sync-feature-list`.
-5. Check Git state:
-   - Stop on `main` or `master`.
-   - If the worktree is dirty, ask the user to choose whether to commit, stash, or restore those changes. Do not continue before the choice is resolved.
-6. Load only the required context:
-   - `docs/progress.md`, if present
-   - the complete selected detail file at `docs/features/F0XX.json`
-   - the complete `docs/product.md` overview and relevant Product module
-   - relevant sections of `docs/coding_rules.md` and any included engine or language rule files
-   - the `notes` field of every dependency Feature
-7. Treat the committed rules loaded at this point as the execution snapshot for the current Feature.
-8. Emit the following report exactly in the current conversation language. The quoted rule text and source line numbers must be real; vague summaries do not satisfy the gate.
+1. Read `docs/feature-list.json`; if absent, route to `generate-feature-list` and stop.
+2. If any Feature is `in_progress`, resume it by default. Do not abandon it or select unrelated work without user direction.
+3. Use a user-specified ID, or select the first `pending` Feature whose dependencies are all `done`. If none is eligible, explain whether work is complete, blocked, or obsolete.
+4. If `estimated_scope` is `large`, stop and require decomposition through `sync-feature-list`.
+5. Run `git status` and `git branch --show-current`. Stop on `main` or `master`. For a dirty tree, inspect provenance and the recorded Feature baseline. Resume documented changes belonging to the current authorized Feature without discarding or reinitializing them. Preserve unrelated changes; stop and ask if ownership is unclear or changes conflict with this Feature. Never commit, stash, or restore unrelated work without authorization.
+6. Load required context:
+   - `docs/progress.md`, when present;
+   - the selected `docs/features/F0XX.json` in full;
+   - `docs/product.md` and every Product module relevant to the Feature;
+   - `docs/design/README.md` and relevant design documents when present;
+   - relevant `docs/coding_rules.md` sections and every imported engine/language rule needed by the Feature;
+   - the `notes` of every completed dependency Feature.
+7. Resolve acceptance policy from the committed Coding Rules and `acceptance_mode`. New projects default to `automated-tests`; `human-review` or explicit manual requirements add a human acceptance gate after the matrix. Missing configuration in an existing project does not authorize removing its manual gate: follow its current rules until migration is authorized. Reject an unknown mode and resolve it with the user. For a new Feature, treat the committed files now loaded as its rule snapshot. On resume, retain the original recorded rule snapshot; do not substitute newer rules without explicit user direction. If the original baseline is missing or ambiguous, resolve it before proceeding.
+8. Report the Feature ID/title, dependencies, and branch, then emit this fixed block in the current conversation language. Rule quotations and line numbers must be real:
 
 ```text
 === Stage 0 exit report ===
@@ -60,205 +61,139 @@ Rules this Feature is most likely to violate or must handle carefully:
 <one or two concrete sentences>
 ```
 
-Stage 1 must not begin until this report has been emitted.
-
----
+Do not enter Stage 1 before emitting this report.
 
 ## Stage 1: resource and dependency preflight
 
-**Entry condition:** Stage 0 is complete.
+**Entry:** Stage 0 completed.
 
-**Output:** A start-work checklist approved by the user.
+**Output:** a resource and change plan within the already-authorized scope; no additional start-work approval.
 
-### Procedure
-
-1. List every required non-code resource: images, audio, fonts, configuration data, third-party libraries, and editor or engine actions that the AI cannot perform.
-2. Classify each resource:
-   - **Available:** record its path and intended use.
-   - **Missing or uncertain:** offer three choices:
-     1. pause until the user provides it
-     2. continue with a visibly recognizable `_placeholder_` resource and record it in Feature notes
-     3. skip this Feature and return to Stage 0
-3. List every file expected to be added or modified and classify each modification as focused or a rewrite.
-4. Identify changes outside the expected core area as a design warning.
-5. Estimate the number and purpose of implementation commits.
-6. Present the checklist and wait for explicit approval.
-
-Do not modify implementation files before the user approves this checklist.
-
----
+1. List every required image, audio file, font, configuration dataset, third-party dependency, and editor/engine action the AI cannot perform.
+2. Mark each resource:
+   - available: record path and use;
+   - missing or uncertain: offer pausing for the user, using a visible `_placeholder_` recorded in notes, or skipping this Feature and returning to Stage 0.
+3. List every file expected to be added or modified and whether the change is focused or a rewrite. Flag unexpected changes outside the core area.
+4. Estimate commit count and purpose.
+5. Present the checklist and proceed within the user-authorized scope. Do not repeat approval requests for settled decisions. Choose the simplest established approach for minor technical choices; record significant design decisions. Stop for material product ambiguity, unavailable core resources or expanded scope.
 
 ## Stage 2: mark work started
 
-**Entry condition:** The user approved the Stage 1 checklist.
+**Entry:** Stage 1 established a feasible plan within authorized scope.
 
-**Output:** The Feature is `in_progress`, and Progress records the start.
+**Output:** index status is `in_progress`; Progress records the start.
 
-### Procedure
-
-1. Change the Feature's index status to `in_progress`.
-2. Update `docs/progress.md`:
-   - archive any previous Current work and Progress content under History with a timestamp
-   - set Current work to the current Feature ID and title
-   - reset Progress and add `Started at <ISO 8601 timestamp>`
-   - preserve Context notes
-3. A `chore(F0XX): start feature` commit is optional and is omitted by default.
-
----
+1. On a new Feature, change only the index status to `in_progress`. On resume, keep the original start baseline, progress, acceptance evidence and batch records; do not reset or archive active work. Continue at the first unfinished stage and rerun checks invalidated by changes.
+2. For a new Feature only: Archive prior Current work and Progress under History with a timestamp; set Current work to the Feature; reset Progress to `Started at <ISO 8601 timestamp>`; preserve Context notes. Record the Feature-start commit and rule-snapshot commit in the new active Progress.
+3. Record the already-authorized batch scope, whether this is its final Feature, and any pending full-suite run or explicit deferral. Never enlarge a batch to postpone testing.
+4. A `chore(F0XX): start feature` commit is optional and omitted by default unless the maintainer prefers it.
 
 ## Stage 3: implement
 
-**Entry condition:** Stage 2 is complete.
+**Entry:** Stage 2 completed.
 
-**Output:** Focused implementation changes, durable progress notes, and one or more atomic commits.
+**Output:** focused changes, durable progress, and atomic commits.
 
-### Procedure
+1. Follow the Stage 0 Coding Rules snapshot. Stop on conflict instead of silently deviating.
+2. Append a Progress entry after every meaningful substep and record blockers before asking the user.
+3. Use one commit for a simple Feature or multiple coherent commits for broader work. Do not create one oversized commit.
+4. Commit format:
 
-1. Follow the Coding Rules snapshot loaded in Stage 0. If a rule conflicts with the Feature, stop and ask rather than silently deviating.
-2. Update Progress after every meaningful substep. Record blockers before asking the user.
-3. Keep commits atomic:
-   - A simple Feature may use one implementation commit.
-   - A broader Feature should separate coherent structures, wiring, and tests.
-4. Use this commit format:
+```text
+<type>(F0XX): <imperative summary>
 
-   ```text
-   <type>(F0XX): <imperative summary>
+<optional two-to-four-line explanation>
+<cross-Feature files, placeholders, and intentionally omitted edges when applicable>
+```
 
-   <optional two-to-four-line explanation>
-   <list cross-Feature files, placeholders, or intentionally omitted edges when applicable>
-   ```
+Allowed types are `feat`, `fix`, `refactor`, `test`, `docs`, and `chore`.
 
-   Valid types are `feat`, `fix`, `refactor`, `test`, `docs`, and `chore`.
-5. Before each commit:
-   - confirm the branch is not `main` or `master`
-   - stage explicit paths; do not use `git add .` or `git add -A`
-   - review the staged file list against the commit's purpose
-6. At implementation completion, report:
-   - files and their changes
-   - commit hashes and first lines
-   - how every acceptance criterion is satisfied
-   - assumptions, intentionally omitted behavior, and placeholders
-
----
+5. Before each commit, confirm the branch is not `main` or `master`, stage explicit paths rather than `git add .` or `git add -A`, and verify the staged list matches the commit purpose.
+6. At implementation completion report files, commit hashes/subjects, acceptance-criterion coverage, assumptions, intentionally omitted behavior, and placeholders.
 
 ## Stage 4: self-verification
 
-**Entry condition:** Stage 3 implementation is complete.
+**Entry:** implementation completed.
 
-**Output:** Automated-verification results and a human-verification checklist.
+**Output:** criterion-level evidence and a separate batch full-suite status.
 
-### Procedure
+1. Classify the actual impact. Documentation-only changes alter prose, formatting, examples or their validation without changing business implementation, API contracts, schemas, runtime configuration or dependencies. Check relevant structure, links, examples and contract consistency; run affected documentation checks when needed. Do not start a database or business service for wording-only changes, or run unrelated business suites or project-wide static checks. File extensions alone do not determine impact.
+2. For implementation changes, read and synchronously run `static_check_cmd` from `docs/methodology-config.json`, plus focused tests covering every acceptance criterion and affected boundary. Record selection rationale, commands, results and code baseline. Respect configured timeouts; never treat a background process as completed verification.
+3. Run `test_cmd` once on the final code of the authorized implementation batch. A single Feature is one batch. Intermediate Features need focused verification, not repeated full-suite runs. If the command is missing, establish the real project regression command before batch completion; never invent a passing result or silently skip it.
+4. Only an explicit user instruction may defer the full suite. Preserve the instruction, unverified scope, reason and catch-up timing in Progress and relevant Feature notes; read this pending record when continuing and do not silently drop it. A scheduled or deferred suite is not a pass. A documentation-only batch does not trigger a business suite. If the authorized batch includes implementation work, its pending full suite remains due on the final batch baseline even when the last Feature is documentation-only; run it at that boundary unless explicitly deferred.
+5. Build an acceptance matrix: each criterion -> test/check name or explicit human verification -> actual result. Prefer automated checks; when a criterion inherently requires human judgment, present the exact observation for user verification and record their explicit result. Never relabel an unsupported criterion as passed. Request explicit approval for a non-core deferral and record why; unavailable core verification or unresolved product judgment blocks completion.
+6. On any automated failure, return to Stage 3 and repair it before acceptance.
 
-1. Classify every acceptance criterion:
-   - **Machine-verifiable:** compilation, type checking, lint, tests, or static checks.
-   - **Human-verifiable:** observable behavior requiring product judgment.
-2. Read `static_check_cmd` from `docs/methodology-config.json` and run it synchronously.
-3. If a check can hang, wrap it in an explicit timeout. Do not treat a background process as completed verification.
-4. If any automated check fails, return to Stage 3 and repair it; do not enter Stage 5.
-5. Write one concrete human-verification instruction for each observable acceptance criterion.
-6. Ask the user to report the result of every item.
+## Stage 5: automated acceptance
 
-Automated checks provide evidence, not human acceptance.
+**Entry:** Stage 4 produced applicable checks and the acceptance matrix.
 
----
+**Output:** criterion-level acceptance evidence. Claim human or end-to-end acceptance only for checks actually performed that way.
 
-## Stage 5: human acceptance
-
-**Entry condition:** Stage 4 completed and supplied a verification checklist.
-
-**Output:** An explicit human decision for the observable acceptance criteria.
-
-### Procedure
-
-1. Wait for the user's result.
-2. If the user explicitly confirms all items, enter Stage 6.
-3. If an item fails, record it in Progress, return to Stage 3, preserve existing commits and `in_progress`, then repeat Stages 4 and 5 after repair.
-4. If the response is ambiguous, ask whether any acceptance criterion remains unmet. Record an explicitly accepted minor deferral in notes; repair a material gap before completion.
-
-An AI must never infer acceptance from passing tests or from its own confidence.
-
----
+1. Every criterion must have passing automated evidence or an explicit human verification result for inherently non-automatable judgment, except an explicitly user-approved non-core deferral. Core behavior cannot be deferred to make a Feature done. For documentation, relevant structural and contract checks are the evidence; do not create artificial business tests.
+2. Print the matrix and state full-suite status separately: passed, scheduled for batch end, or explicitly deferred. An intermediate Feature may complete with the suite scheduled; the final Feature of any batch containing implementation work requires a passing final-baseline full suite unless explicitly deferred by the user.
+3. Proceed without a second human acceptance gate when these requirements hold. For `human-review` or a retained manual policy, present the checklist and wait for explicit acceptance before Stage 6. User-requested manual acceptance remains binding; never infer a subjective product decision from tests or confidence.
+4. A failed or uncovered criterion returns to Stage 3; preserve `in_progress` and existing evidence.
 
 ## Stage 6: fresh-context code-smell scan
 
-**Entry condition:** The user explicitly accepted the Feature in Stage 5.
+**Entry:** Stage 5 automated acceptance requirements hold.
 
-**Output:** A fresh-context JSON review, fixes for every blocking finding, recorded non-blocking suggestions, and exact completion-gate evidence.
+**Output:** independent JSON review, zero remaining blockers, durable suggestions, and exact gate evidence.
 
-This stage is mandatory even for small or documentation-only Features. Completion remains blocked while any `must_fix` finding exists.
+This stage is mandatory for every Feature, including documentation-only work.
 
-### 6.1 Delegate the independent review
+### 6.1 Independent review
 
-Use a fresh-context sub-agent or equivalent independent context. The reviewer must first read the complete project Coding Rules and must not modify files or perform Git writes.
+Delegate to a fresh-context agent. It must read the complete Coding Rules, inspect every file changed since Feature start, make no edits or Git writes, and check:
 
-Provide the reviewer with all files changed since Feature start and this checklist:
+- files longer than roughly 300 lines;
+- duplicated knowledge or rules;
+- type dispatch owned by the wrong component;
+- magic numbers or strings;
+- constants/enums duplicated across three or more files;
+- God Object growth;
+- engine/language anti-patterns;
+- presentation/domain coupling;
+- comments that restate what rather than why;
+- evidence of a defect needing two or more repair attempts.
 
-- files exceeding roughly 300 lines
-- duplicated knowledge or business rules
-- type dispatch in components that should not own type meaning
-- magic numbers or strings
-- shared enums or constants duplicated across three or more files
-- God Object growth
-- engine- or language-specific anti-patterns
-- presentation and domain-logic coupling
-- comments that restate what instead of explaining why
-- evidence of a defect needing two or more repair attempts
+If the current agent cannot delegate to a sub-agent, give the same review instructions and changed-file list to the user, ask them to open a new independent session, and wait for that session's strict JSON result. The main implementation context must never substitute for the required independent review.
 
-Severity has stable meanings:
+Severity is stable: `must_fix` blocks later work or is a recurring-defect source; `suggest` may worsen with growth but does not block; `acceptable` is disproportionate to repair.
 
-- `must_fix`: likely to cause later Features to fail, or already the source of a recurring defect
-- `suggest`: likely to worsen as the project grows but not blocking today
-- `acceptable`: a preference or tiny issue whose repair would add disproportionate complexity
-
-The reviewer must return only valid JSON:
+The reviewer returns only valid JSON:
 
 ```json
 {
   "must_fix": [
-    {
-      "file": "<path>",
-      "line": 123,
-      "smell": "<diagnosis>",
-      "rule_ref": "coding_rules.md L<line>",
-      "fix_suggestion": "<focused repair>"
-    }
+    {"file":"<path>","line":123,"smell":"<diagnosis>","rule_ref":"coding_rules.md L<line>","fix_suggestion":"<repair>"}
   ],
   "suggest": [
-    {
-      "file": "<path>",
-      "smell": "<diagnosis>",
-      "note": "<future guidance>"
-    }
+    {"file":"<path>","smell":"<diagnosis>","note":"<future guidance>"}
   ],
   "acceptable": [
-    {
-      "file": "<path>",
-      "smell": "<diagnosis>",
-      "reason": "<why repair is disproportionate>"
-    }
+    {"file":"<path>","smell":"<diagnosis>","reason":"<why repair is disproportionate>"}
   ]
 }
 ```
 
-### 6.2 Process the review
+### 6.2 Process review
 
-1. If `must_fix` is empty, continue to the report.
-2. If `must_fix` is non-empty:
-   - repair each finding in the main context
-   - use a focused `refactor(F0XX): <summary>` commit for each coherent repair
-   - do not introduce behavior changes after human acceptance; if a repair may change behavior, stop for user direction, return to Stage 3, and repeat Stages 4 through 6 after the repair
-   - rerun `static_check_cmd`
-   - confirm that no blocking finding remains
-3. Append every `suggest` item to Feature notes with a `TODO` prefix. Suggestions do not block completion.
-4. Summarize `acceptable` items in the report without adding them to notes.
+1. Repair every `must_fix` in the main context, using an independent focused `refactor(F0XX): <summary>` commit for each finding, and rerun the applicable Stage 4 checks synchronously. After review fixes, the final batch suite must cover the final implementation baseline unless explicitly deferred.
+2. A repair must not silently change accepted behavior. If it may, return to Stage 3 and repeat Stages 4–6; ask the user when it changes authorized product scope or a previously accepted manual result.
+3. Re-scan until `must_fix` is empty.
+4. Append each `suggest` to Feature notes with a `TODO` prefix. Summarize `acceptable` only in the report.
 
-### 6.3 Report and gate evidence
+Do not continue while an applicable post-repair check is failing. Remain in Stage 6, repair the failure, rerun verification, and re-scan before emitting pass evidence.
+
+### 6.3 Report and evidence
 
 ```text
 ## Code-smell scan report (F0XX)
 
 ### Fixed now (must_fix)
-- <finding, source rule, and repair commit>
+- <finding, rule, repair commit>
 
 ### Recorded in notes (suggest)
 - <finding and future guidance>
@@ -269,124 +204,81 @@ The reviewer must return only valid JSON:
 Code smell scan: pass (feature: F0XX, must_fix: 0, suggest: <N>, acceptable: <M>)
 ```
 
-The final line is a stable, Hook-compatible evidence string. Replace `F0XX` and the counts with the current Feature. `must_fix` records remaining blockers and must be `0` before Stage 7.
+The final line is stable Hook-compatible evidence. If review fails, times out, returns invalid JSON, or cannot read rules, stop; never bypass the gate.
 
-If independent review fails, times out, returns invalid JSON, or cannot read the rules, stop. Do not bypass Stage 6.
-
-A Stage 6 repair must not silently change accepted behavior. When uncertain, stop and ask the user rather than treating the earlier Stage 5 acceptance as current.
-
----
+Even when all three arrays are empty, emit the report and final evidence line and state that no code smells were found.
 
 ## Stage 7: mark complete
 
-**Entry condition:** Stage 6 emitted Feature-specific `Code smell scan: pass` evidence with `must_fix: 0`.
+**Entry:** Feature-specific `Code smell scan: pass` evidence with `must_fix: 0`.
 
-**Output:** The Feature is `done`, durable notes and Progress are archived, and the completion commit carries gate evidence.
+**Output:** `done` status, durable notes, archived Progress, and completion commit.
 
-### Procedure
+1. Set index `status` to `done` and `completed_at` to the current ISO 8601 timestamp.
+2. Append implementation decisions, placeholders/replacement guidance, omitted edges, handoff information, and `TODO`-prefixed Stage 6 suggestions to the detail `notes`.
+3. Archive Current work and Progress under History with completion time; clear active sections while preserving pending batch verification or deferral records. Record the actual batch status in Feature notes; `done` does not imply a pending full suite passed.
+4. Commit explicit paths with:
 
-1. Update `docs/feature-list.json`:
-   - set `status` to `done`
-   - set `completed_at` to the current ISO 8601 timestamp
-2. Append to `docs/features/F0XX.json` notes:
-   - key implementation decisions
-   - placeholder paths and replacement guidance
-   - intentionally omitted edges
-   - information needed by later Features
-   - Stage 6 `suggest` items, prefixed with `TODO`
-3. Archive Current work and Progress under History with the completion timestamp, then clear the active sections.
-4. Create the completion commit with explicit paths and this message structure:
+```text
+chore(F0XX): mark feature as done
 
-   ```text
-   chore(F0XX): mark feature as done
+Acceptance criteria verified; automated and explicit manual evidence and approved non-core deferrals recorded in notes.
+Code smell scan: pass (feature: F0XX, must_fix: 0, suggest: <N>, acceptable: <M>)
+<optional durable completion note>
+```
 
-   Acceptance criteria all verified by human review.
-   Code smell scan: pass (feature: F0XX, must_fix: 0, suggest: <N>, acceptable: <M>)
-   <optional durable completion note>
-   ```
-
-5. Report the Feature, all Feature commits, acceptance coverage, placeholders, and remaining TODOs.
+5. Report the Feature, every Feature commit, acceptance coverage, placeholders, and TODOs.
 6. Do not push, switch branches, merge, or operate on `main` or `master`.
-
----
 
 ## Stage 8: handoff
 
-**Entry condition:** Stage 7 is complete.
+**Entry:** Stage 7 completed.
 
-**Output:** A handoff naming the next eligible Feature.
+**Output:** next eligible Feature and choices.
 
-### Procedure
-
-1. Read the latest lightweight index.
-2. Find the first `pending` Feature whose dependencies are all `done`.
-3. Report:
-   - the completed Feature, commit count, and placeholder count
-   - the next eligible Feature, if any
-   - reasonable choices such as starting it, pausing for broader review, or creating a maintainer-controlled milestone
-4. Stop. Do not start the next Feature automatically unless the user has explicitly authorized that continuation.
-
----
+1. Read the latest lightweight index and find the first `pending` Feature whose dependencies are all `done`.
+2. Report the completed Feature, commit count, placeholder count, next eligible Feature, and reasonable choices such as continuing, broader review, or a maintainer-controlled milestone.
+3. Stop by default (`pause_after_each_feature: true`). Start the next Feature only when the user has explicitly authorized continuation. A false setting does not authorize new scope; continue only inside a previously authorized batch.
 
 ## Git permissions
 
-### Allowed without additional confirmation on a working branch
+Allowed on a work branch without new confirmation: read-only Git commands, explicit-path `git add`, and workflow-compliant commits.
 
-- `git status`, `git log`, `git diff`, and `git branch --show-current`
-- `git add <explicit-paths>`
-- a workflow-compliant `git commit`
+Require explicit authorization: create/switch branches; merge, rebase, or cherry-pick; delete branches/tags; restore or stash.
 
-### Require explicit user authorization
+Prohibited: force push, `reset --hard`, direct `.git/` edits, history rewriting, commits/merges/pushes on `main` or `master`, and automatic push.
 
-- creating or switching branches
-- merge, rebase, or cherry-pick
-- deleting a branch or tag
-- restore or stash operations that may discard or hide work
-
-### Prohibited
-
-- force-push of any kind
-- `reset --hard`
-- direct edits under `.git/`
-- history-rewriting operations such as `filter-branch`
-- commits, merges, or pushes on `main` or `master`
-- automatic pushes
-
-If a Git command fails, stop and report the original error. Do not attempt an unapproved recovery.
-
----
+If Git fails, stop and report the original error without unapproved recovery.
 
 ## Exception handling
 
 | Condition | Required response |
-| --- | --- |
-| Acceptance criteria are ambiguous or contradictory | Propose a Feature revision through `sync-feature-list`; do not silently reinterpret them. |
-| A completed dependency is materially incomplete | Report the gap and ask whether to repair it, work around it explicitly, or pause. |
-| Implementation requires out-of-scope files | List the files and reasons, then ask whether to expand this Feature or create another. |
-| A file, command, test, or Git operation fails | Stop, preserve the original error, and ask for direction when the workflow does not define a safe repair. |
-| Context is close to exhaustion | Persist current state in Progress before handing off to a new session. |
-| The user requests unrelated work mid-Feature | Identify it as out of scope and propose a separate Feature. |
+|---|---|
+| Acceptance criteria are ambiguous or contradictory | Propose revision through `sync-feature-list`; do not reinterpret them here |
+| A completed dependency is materially incomplete | Report the gap and ask whether to repair, explicitly work around it, or pause |
+| Implementation needs out-of-scope files | List files and reasons; ask whether to expand this Feature or create another |
+| A file, command, test, or Git operation fails | Stop, preserve the original error, and use only workflow-defined safe repair |
+| Context is close to exhaustion | Persist current state in Progress before handing off to a new session |
+| The user requests unrelated work mid-Feature | Identify it as out of scope and propose another Feature |
 
----
-
-## Quick reference
+## Workflow map
 
 ```text
 Stage 0  Preflight and fixed exit report
    ↓
-Stage 1  Resource and dependency checklist → human approval
+Stage 1  Resource/dependency checklist within authorized scope
    ↓
 Stage 2  Mark in_progress and initialize Progress
    ↓
 Stage 3  Implement with atomic commits
    ↓
-Stage 4  Run static_check_cmd and prepare human checks
+Stage 4  Run applicable checks; build criterion matrix; batch suite when due
    ↓
-Stage 5  Obtain explicit human acceptance
+Stage 5  Validate automated acceptance and separate batch status
    ↓
 Stage 6  Independent fresh-context scan → must_fix: 0 evidence
    ↓
 Stage 7  Mark done and commit Hook-compatible evidence
    ↓
-Stage 8  Hand off and stop
+Stage 8  Hand off and stop unless continuation was pre-authorized
 ```

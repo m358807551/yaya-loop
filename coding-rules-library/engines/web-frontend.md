@@ -1,11 +1,17 @@
 # Web frontend best practices
 
-> **Incomplete stub:** Complete each TODO section with the AI before treating this as project-tested guidance.
+> **Partially specified:** Business-command boundaries below are defaults. Complete remaining TODO sections for the project before treating them as production policy.
 > **Applies to:** React 18+, Vue 3, and Svelte 4+. Add framework-specific sections when needed.
 
 ## 1. Core model and project structure
 
-TODO: Choose feature-first or type-first component organization and define the boundaries among pages, components, hooks, and stores.
+Default to thin UI adapters over business logic for coordinated user actions. Pages and components render state, collect input and invoke business operations. Multi-step actions such as checkout, form submission with business validation, or bulk editing should use a command object with explicit dependencies and one consistently named entry method (`do`, `run` or `execute`). Keep the business command independent of component instances and DOM APIs; API clients and state adapters sit behind explicit boundaries.
+
+Use commands where they clarify sequencing, failure handling and testability. Local open/close state, input binding, rendering, selectors and pure calculations remain idiomatic components, hooks/composables, stores or functions. Do not wrap every click in a class or import the backend persistence layer into the browser. Server rules and authorization remain authoritative on the server.
+
+Create per-invocation command state for concurrent actions; do not share mutable intermediate state across requests. UI adapters own lifecycle cleanup, cancellation and stale-result handling; commands accept explicit cancellation/dependency inputs when needed. Avoid copying server state into a second competing store.
+
+Preserve an established framework architecture when replacement would add complexity; document the boundary rather than force a class migration. TODO: Choose feature-first layout and project-specific pages, components, hooks and store conventions.
 
 ## 2. Rendering lifecycle
 
@@ -33,7 +39,9 @@ TODO: Define semantic HTML, appropriate ARIA usage, and how SSR, SSG, or ISR cho
 
 ## 8. Testing
 
-TODO: Define the boundary among unit tests with Vitest or Jest, component tests with Testing Library, and E2E tests with Playwright or Cypress.
+Test business commands without mounting a component; cover failure, cancellation and overlapping actions where relevant. Use component/integration checks for UI wiring and lifecycle behavior.
+
+TODO: Choose unit, component and end-to-end tools and project boundaries.
 
 ## 9. Anti-pattern checklist
 
