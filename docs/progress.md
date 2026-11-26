@@ -2,9 +2,36 @@
 
 ## Current work
 
-F027 implementation is complete on `codex/automated-delivery-defaults`; awaiting final human acceptance under the prior committed rules. Feature status remains `in_progress`.
+No Feature is currently in progress.
 
 ## Progress
+
+- F027 completed at `2026-11-26T01:35:16.412537+00:00` after explicit user acceptance, 78 passing repository tests and a final independent review with zero blockers.
+- All 27 planned Features are done. No pending verification, TODOs or placeholders. Changes remain on `codex/automated-delivery-defaults`; no merge, push, tag or publication was performed.
+
+## Context notes
+
+- Self-hosting uses Product, Feature, Progress, acceptance, and handoff state without recursively installing copies of Yaya Loop's distributable Skills, Prompts, or Hooks.
+- The first planned initiative is internationalization with one English canonical workflow source and project-selected natural-language knowledge.
+
+## History
+
+### 2026-11-26T01:35:16.412537+00:00 - F027 completed
+
+- User explicitly confirmed acceptance of all F027 changes and requested completion on 2026-11-26.
+- Original rule snapshot: `16b50b5`; implementation: `95c6cb2`; verification and synchronization record: `418246a`.
+- Accepted automatic start/resume, criterion-level acceptance, batch regression, document boundaries and incremental synchronization; backend layering and scoped frontend business commands are included.
+- All 78 repository tests passed; JSON/status/history consistency and diff checks passed. No test deferrals.
+- Code smell scan: pass (feature: F027, must_fix: 0, suggest: 0, acceptable: 3)
+- No remaining suggestions, placeholders or TODOs. No next pending Feature.
+
+Prior implementation and verification record (historical; acceptance now resolved):
+
+Current work:
+
+F027 implementation is complete on `codex/automated-delivery-defaults`; awaiting final human acceptance under the prior committed rules. Feature status remains `in_progress`.
+
+Progress:
 
 - User authorized workflow changes 1–4 and backend defaults plus appropriately scoped frontend commands on 2026-11-26.
 - Feature-start and original rule-snapshot commit: `16b50b59aadbdb70cf16b2506c98e5dd505a58bc`. Implementation/source commit: `95c6cb2dc91fc8f192b89562be2d0a7f683b2f70`.
@@ -14,12 +41,7 @@ F027 implementation is complete on `codex/automated-delivery-defaults`; awaiting
 - Synchronization now references the actual source commit. Completed F001-F026 details remain unchanged.
 - Pending: user acceptance of the resulting defaults, then completion bookkeeping under the original rule snapshot. No pending test deferral. No push, merge, tag or external release.
 
-## Context notes
 
-- Self-hosting uses Product, Feature, Progress, acceptance, and handoff state without recursively installing copies of Yaya Loop's distributable Skills, Prompts, or Hooks.
-- The first planned initiative is internationalization with one English canonical workflow source and project-selected natural-language knowledge.
-
-## History
 
 ### 2026-08-26T13:19:27Z - F026 completed
 
