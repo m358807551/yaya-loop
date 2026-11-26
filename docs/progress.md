@@ -2,12 +2,17 @@
 
 ## Current work
 
-No Feature is currently in progress.
+F027 implementation is complete on `codex/automated-delivery-defaults`; awaiting final human acceptance under the prior committed rules. Feature status remains `in_progress`.
 
 ## Progress
 
-- F026 completed at `2026-08-26T13:19:27Z` after renewed human acceptance, 70 passing repository tests, executed English/Chinese smoke evidence, and a final fresh-context scan with zero findings.
-- All 26 planned Features are done. The repository contains v0.2.0 release artifacts, but no Git tag, merge, push, GitHub release, or external publication was performed.
+- User authorized workflow changes 1–4 and backend defaults plus appropriately scoped frontend commands on 2026-11-26.
+- Feature-start and original rule-snapshot commit: `16b50b59aadbdb70cf16b2506c98e5dd505a58bc`. Implementation/source commit: `95c6cb2dc91fc8f192b89562be2d0a7f683b2f70`.
+- Updated canonical Methodology, four Skill/Prompt pairs, templates, Bootstrap, migration guidance, English/Chinese README, example and backend/frontend rules. Stage numbers and Hook protocols remain stable; release stays v0.2.0 with changes labeled unreleased.
+- Verification: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`: 78 passed in the target checkout; `git diff --check` passed. The full toolkit suite is appropriate here because workflow contracts and validation changed; no business services were started.
+- Independent fresh-context review repaired five contradictions plus resume handling; final result must_fix 0, suggest 0, acceptable 4. Criterion-to-test matrix is recorded in F027 notes.
+- Synchronization now references the actual source commit. Completed F001-F026 details remain unchanged.
+- Pending: user acceptance of the resulting defaults, then completion bookkeeping under the original rule snapshot. No pending test deferral. No push, merge, tag or external release.
 
 ## Context notes
 

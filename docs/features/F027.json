@@ -1,0 +1,13 @@
+{
+  "id": "F027",
+  "description": "Generalize the authorized project workflow: automatic start within scope, automated acceptance, batch regression, document boundaries and incremental synchronization. Establish backend layering and scoped frontend business commands as defaults.",
+  "acceptance_criteria": [
+    "Canonical Methodology, Skill and portable Prompt agree on automated acceptance and scope gates",
+    "Per-Feature checks, final-baseline batch regression, explicit deferrals and documentation-only checks are documented and tested",
+    "Product/design boundaries and incremental history-preserving synchronization agree across distribution surfaces",
+    "Backend defaults enforce views -> logic -> models with command-owned transactions; frontend commands exclude trivial UI work",
+    "Bootstrap, migration guidance, examples and repository tests reflect the new defaults without rewriting completed history"
+  ],
+  "source": "product/03-feature-delivery.md#Acceptance criteria",
+  "notes": "User authorized this scope on 2026-11-26. Prior rule snapshot applies to completion: prepare and verify all changes, obtain independent review, then request final human acceptance before marking done. No publication authorized. Implementation commit 95c6cb2dc91fc8f192b89562be2d0a7f683b2f70. All 78 repository tests passed in the target checkout; git diff --check passed. Acceptance coverage: AC1=test_canonical_execution_matches_both_distribution_bodies and existing nine-pair parity; AC2=test_mixed_batch_final_baseline_and_deferral_survive_documentation_tail and test_acceptance_keeps_core_and_manual_requirements; AC3=test_editorial_exception_does_not_authorize_substantive_changes; AC4=test_backend_and_frontend_defaults_preserve_operation_boundaries; AC5=test_bootstrap_defaults_preserve_existing_policy_and_example_separates_suites and existing JSON/link/history checks. Independent review reviewed all changed files: must_fix 0, suggest 0, acceptable 4 after repairs. Human acceptance is still pending under the prior rule snapshot; this is not a done claim. No push, merge, tag or publication."
+}

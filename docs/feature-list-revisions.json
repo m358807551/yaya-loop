@@ -1,3 +1,18 @@
 {
-  "revision_log": []
+  "revision_log": [
+    {
+      "revised_at": "2026-11-26T01:32:41.770399+00:00",
+      "synced_at_commit": "95c6cb2dc91fc8f192b89562be2d0a7f683b2f70",
+      "anchor_commit": "16b50b59aadbdb70cf16b2506c98e5dd505a58bc",
+      "user_intent": "Generalize authorized workflow improvements 1\u20134 and backend/frontend business-command defaults.",
+      "summary": "Added F027; preserved completed F001-F026 history. Implementation verified; completion awaits prior-snapshot human acceptance.",
+      "added": [
+        "F027"
+      ],
+      "obsoleted": [],
+      "revised_via_new_feature": [],
+      "source_path_updates": [],
+      "depends_on_warnings": []
+    }
+  ]
 }
