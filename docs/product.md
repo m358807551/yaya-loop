@@ -66,3 +66,5 @@ Yaya Loop is not a project-management dashboard, CI/CD platform, code-generation
 
 - 2026-08-26: Completed the internationalization module and prepared the verified v0.2.0 release.
 - 2026-08-26: Reverse-engineered the initial self-hosted Product from the v0.1.0 repository and added the planned internationalization module.
+
+- 2026-12-02: Authorized capability inventory intake and consistent frontend/backend business-command conventions; no release or target-project migration implied.

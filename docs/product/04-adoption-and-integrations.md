@@ -43,3 +43,14 @@ This module installs and exposes Yaya Loop's workflow in greenfield and existing
 ## Business-action defaults
 
 New backend projects receive a usable default separating request handling, business operations and persistence, with explicit transaction ownership. New frontend projects receive a business-operation boundary for coordinated user actions while retaining idiomatic rendering, local state and lifecycle behavior. Neither default forces unnecessary wrappers or migration of a justified existing architecture. The rule library must label unfinished stack-specific sections honestly.
+
+## Consistent business-command conventions
+
+Source: [Implementation conventions](../function-list.md#implementation-conventions).
+
+New frontend and backend business commands use executor-noun class names and the same public entry point. Backend request handling, business decisions and persistence remain separate with top-level transaction ownership. Commands stay independent of transport or UI instances and use explicit dependencies. Trivial calculations, local UI state and justified legacy conventions remain exceptions; adopting the Kit does not authorize a bulk rewrite.
+
+Acceptance: generated rules, backend/frontend libraries, Bootstrap and upgrade guidance must agree on naming, entry point, responsibility boundaries and explicit migration limits. The general organization guidance must not contradict backend layering.
+
+- 2026-12-02: Authorized stronger, consistent command defaults across frontend and backend.
+

@@ -42,3 +42,16 @@ Product records business intent, design records significant mechanisms, Coding R
 - 2026-11-26: Authorized automated delivery, batch verification, document boundaries and history-preserving synchronization.
 
 - 2026-08-26: Added the initial reverse-engineered module definition.
+
+## Upstream capability inventory
+
+Source: [Product and planning](../function-list.md#product-and-planning).
+
+The workflow is capability inventory -> Product elaboration -> incremental Feature planning -> implementation and acceptance. A grouped docs/function-list.md records business capabilities before detailed Product behavior. It contains neither implementation status nor technical design and never authorizes all listed work. Product remains the detailed implementation and acceptance contract.
+
+Additions, removals or changes to capability scope update the inventory before Product. Changes only to an existing capability's interaction, rules or boundaries update Product directly. Unresolved conflicts between inventory and Product must be surfaced. Existing projects without an inventory retain their accepted Product and history; adoption creates a scoped inventory from confirmed intent without inventing scope or regenerating Features.
+
+Acceptance: initialization, change routing, planning and execution must distinguish inventory from Product and the Feature index; only authorized, elaborated behavior becomes planned work. The inventory follows document_language, and both workflow distributions agree.
+
+- 2026-12-02: Authorized upstream capability intake and scoped adoption.
+
