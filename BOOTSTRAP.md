@@ -136,7 +136,7 @@ The workflow is **capability inventory -> Product elaboration -> incremental Fea
    - 如果 CLI = claude-code：直接告诉用户「我会触发 `/product-init-elicitor` skill，开始问你一些问题来把想法结构化」。然后调用该 skill。
    - 如果 CLI = other：读 `<KIT>/ai-agnostic-prompts/product-init-elicitor.prompt.md` 全文，按它的提示对用户做结构化访谈。
 
-3. 访谈结束后，通过 product-change-standardizer 按已确认范围先写 docs/function-list.md，再写 Product；使用对应模板并遵循 DOCUMENT_LANGUAGE，不把清单当成全量开工授权。准备目录：
+3. After elicitation, invoke product-change-standardizer with `defer_feature_planning_until_rules: true`. Persist the confirmed inventory before Product in DOCUMENT_LANGUAGE using the canonical templates. Require its explicit `Feature planning pending: Bootstrap STEP 3` handoff; install Coding Rules and finish the existing STEP 3 planning step before execution. The inventory does not authorize all listed work. Prepare the directories:
    ```bash
    mkdir -p docs/product docs/features
    ```

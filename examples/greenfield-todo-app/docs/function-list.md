@@ -8,3 +8,7 @@ Target capabilities, not implementation status or blanket authorization. Detaile
 2. Toggle task completion.
 3. Clear completed tasks.
 4. Preserve tasks across page refreshes.
+
+## Scope notes
+
+This inventory covers the accepted Todo MVP capabilities only. Detailed interaction and acceptance belong to the Tasks Product module. It introduces no additional planned work.

@@ -35,6 +35,28 @@ class CapabilityIntakeTests(unittest.TestCase):
         self.assertIn("do not create, obsolete or revise a Feature from an inventory-only edit", sync)
         self.assertIn("technical task sourced to design/rules", sync)
 
+    def test_bootstrap_defers_planning_only_until_rules_exist(self):
+        bootstrap = self.read("BOOTSTRAP.md")
+        standardizer = self.read("claude-code/skills/product-change-standardizer/SKILL.md")
+        for text in [bootstrap, standardizer]:
+            self.assertIn("defer_feature_planning_until_rules: true", text)
+            self.assertIn("Feature planning pending: Bootstrap STEP 3", text)
+        for invariant in ["before invoking any planning workflow",
+                          "before execution can begin", "never a successful synchronization",
+                          "Outside this explicit Bootstrap context",
+                          "instead of offering implementation",
+                          "only the explicit Bootstrap deferral"]:
+            self.assertIn(invariant, standardizer)
+        self.assertIn("## Scope notes", self.read("examples/greenfield-todo-app/docs/function-list.md"))
+
+    def test_full_intake_contract_does_not_drift_between_entry_points(self):
+        canonical = self.read("methodology/07-document-boundaries.md")
+        contract = canonical[canonical.index("## Capability inventory before Product"):].strip()
+        for path in ["BOOTSTRAP.md", "methodology/templates/coding_rules.md.tmpl",
+                     "claude-code/skills/product-change-standardizer/SKILL.md"]:
+            with self.subTest(path=path):
+                self.assertIn(contract, self.read(path))
+
     def test_command_defaults_match_with_scoped_exceptions(self):
         for path in ["methodology/templates/coding_rules.md.tmpl",
                      "coding-rules-library/engines/backend-service.md",

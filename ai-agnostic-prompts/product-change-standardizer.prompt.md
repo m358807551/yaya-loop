@@ -140,6 +140,8 @@ Before writing, show destructive or foundational changes for a second confirmati
 
 ## Step 6: Synchronize Features
 
+**Bootstrap-only deferral:** When Bootstrap explicitly invokes this workflow with `defer_feature_planning_until_rules: true` and Coding Rules have not yet been installed, finish inventory/Product persistence, record `Feature planning pending: Bootstrap STEP 3` in the handoff, and return to Bootstrap before invoking any planning workflow. Bootstrap must install Coding Rules and complete its existing STEP 3 planning step before execution can begin. This is a bounded deferral, never a successful synchronization or permission to omit planning. Outside this explicit Bootstrap context, follow normal synchronization below.
+
 - Use `generate-feature-list` only when no Feature plan exists or the user explicitly requests complete replacement.
 - With an existing plan, use `sync-feature-list` for incremental changes, including new modules, refactors and editorial reorganization; change size alone is not authorization to replace history.
 
@@ -151,18 +153,18 @@ Report:
 
 - Product files created or changed and the intent of each change
 - the confirmed `document_language`
-- Feature synchronization status
+- Feature synchronization status, including the explicit pending handoff when Bootstrap defers planning
 - affected Feature states
 - every placeholder resource
 
-Ask whether the Product documents are satisfactory and whether the user wants to start `execute-next-feature`. Do not implement code or start execution inside this workflow.
+For the explicit Bootstrap deferral, return the pending handoff to Bootstrap instead of offering implementation. Otherwise, ask whether the Product documents are satisfactory and whether the user wants to start `execute-next-feature`. Do not implement code or start execution inside this workflow.
 
 ## Boundaries
 
 1. Strip implementation choices from Product intent. Translate a request such as using a particular animation component into its observable transition behavior.
 2. Do not write implementation code, even when the user asks to do it at the same time; finish Product and Feature synchronization first.
 3. Resolve ambiguous Product decisions through the appropriate elicitor.
-4. Never skip Feature generation or synchronization after a Product write.
+4. Never skip Feature generation or synchronization after a Product write; only the explicit Bootstrap deferral above may postpone it until rules are installed.
 5. Never silently edit a completed Feature. Create follow-up work or use the synchronization workflow's explicit lifecycle rules.
 6. Require confirmation before deleting modules, invalidating completed behavior, or changing foundational positioning.
 7. Do not let a conversation-language change rewrite or gradually mix durable Product language.
