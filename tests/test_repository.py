@@ -835,7 +835,7 @@ class RepositoryTests(unittest.TestCase):
                 self.assertIn(route, standardizer)
         for invariant in (
             "the single source of truth for Product intent",
-            "Product documents first, synchronize the Feature plan second",
+            "Capability-scope changes update the inventory before Product",
             "This workflow is the only Product writer",
             "Product documents describe **what**, not **how**",
             "methodology/templates/product.md.tmpl",

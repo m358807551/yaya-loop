@@ -69,6 +69,7 @@ A batch is the scope the user already authorized for continuous delivery; a sing
 
 | Document | Responsibility | Update trigger |
 | --- | --- | --- |
+| `docs/function-list.md` | Upstream target business capabilities; not implementation status or blanket authorization | Authorized capability additions, removals or scope changes |
 | Product overview and modules | Roles, behavior, business rules and observable acceptance | Authorized business meaning changes |
 | `docs/design/README.md` and topic documents | Current significant mechanisms, boundaries, constraints and tradeoffs | A meaningful design changes |
 | Coding Rules | Stable collaboration, architecture and coding principles | A lasting rule changes |
@@ -78,9 +79,22 @@ A batch is the scope the user already authorized for continuous delivery; a sing
 
 Product data models describe business objects and relationships, not SQL tables, routes or classes. Keep observable constraints such as precision, ordering and duplicate-operation outcomes in Product; put their implementation mechanisms in design. Organize design by stable topic, not by commit; do not duplicate full API contracts or explain every function. Routine local choices need no design document. Read existing design when present; create it only when significant mechanisms need documentation.
 
-Business changes update Product before synchronizing Features. Authorized technical tasks may source design or rules and use technical acceptance criteria without inventing Product behavior. Moving existing technical text out of Product with unchanged meaning is editorial: preserve references and Feature history, create no business Feature, and do not regenerate the plan merely because the diff is large. Existing plans always use incremental synchronization unless the user explicitly requests replacement. Do not infer new product scope from current code or technical design.
+Capability-scope changes update docs/function-list.md before Product; changes only to existing interactions, rules or boundaries update Product directly before synchronizing Features. Authorized technical tasks may source design or rules and use technical acceptance criteria without inventing Product behavior. Moving existing technical text out of Product with unchanged meaning is editorial: preserve references and Feature history, create no business Feature, and do not regenerate the plan merely because the diff is large. Existing plans always use incremental synchronization unless the user explicitly requests replacement. Do not infer new product scope from current code or technical design.
 
 ---
+
+## Capability inventory before Product
+
+The workflow is **capability inventory -> Product elaboration -> incremental Feature planning -> implementation and acceptance**.
+
+- `docs/function-list.md` groups target business capabilities. It is upstream input, not detailed acceptance, technical design, implementation status or blanket authorization.
+- Product remains the detailed business contract for implementation and acceptance. Feature and Progress remain the only execution-status records.
+- Read the inventory before the Product overview when it exists. Load only relevant Product modules and Feature details. Elaborate and plan only the currently authorized scope.
+- Add, remove or change capability scope in the inventory before updating Product; changes only to existing interactions, rules or boundaries update Product directly. Do not infer new scope from implementation.
+- Resolve conflicts between the inventory and accepted Product explicitly; never silently let a broad item override detailed behavior. Reference the relevant inventory group in newly elaborated Product; business Feature sources still point to concrete Product clauses.
+- For a new project, render `methodology/templates/function-list.md.tmpl` in `document_language` from confirmed intent before Product. Elicitors return drafts; the standardizer owns durable writes.
+- For an existing project without an inventory, preserve Product and completed history. During authorized adoption or a capability-scope change, create a scoped inventory from confirmed intent; mark it as partial when appropriate. Its absence does not block already-planned execution or authorize whole-plan regeneration.
+
 
 # Part 2 · General design and architecture
 
@@ -96,11 +110,11 @@ An action often moves from inputs through several intermediate results to one ou
 
 ### 2.1.2 Standard shape
 
-- Use an action-oriented class name such as `RocketMaker`, `DamageCalculator`, `PathFinder`, or `SaveLoader`.
+- Use an executor-noun class name such as `RocketMaker`, `DamageCalculator`, or `RenderJobSubmitter`, rather than a verb-first name such as `SubmitRenderJob`. Keep one business-command class per file.
 - Accept inputs in the constructor and store them as instance state.
 - Declare intermediate values in the constructor with empty or default values so the complete process state is visible in one place.
 - Give each intermediate step a small method that computes one value or performs one focused action.
-- Expose one public `do`, `run`, or `execute` method; select one name consistently within the project. It should read as the table of contents for the operation.
+- Expose `do()` as the public entry point for new business commands, consistently across frontend and backend. Preserve a justified existing convention rather than mixing names or renaming without migration authorization. It should read as the table of contents for the operation.
 - Other methods generally need no parameters because their inputs are constructor state or earlier intermediate results.
 
 ### 2.1.3 Stack-independent example
@@ -186,7 +200,7 @@ The AI should recognize these situations and proactively apply the preferred pat
 
 ## 2.5 General code organization
 
-1. Organize by feature rather than file type. A `player/` area containing its data, view, and control code is preferable to distant `models/`, `views/`, and `controllers/` trees.
+1. Organize frontend and domain code by feature. Backend services default to top-level `views/`, `logic/`, and `models/` responsibility boundaries, with domain submodules as needed. This platform-specific layout is compatible with the general layered design; preserve a justified existing architecture rather than forcing a directory-only migration.
 2. Keep one core concept per file. Consider splitting a file that grows beyond roughly 300 lines.
 3. Keep entry points limited to assembly, dependency injection, and startup.
 4. Centralize adjustable configuration under a focused config or data area.
@@ -252,7 +266,7 @@ Follow: @docs/coding-rules/language-rules.md
 - Use one term for one concept. Do not alternate among `tile`, `cell`, and `block` unless each has a distinct domain meaning.
 - Prefix booleans consistently with `is_`, `has_`, `can_`, or `should_` as appropriate to the language.
 - Use verb phrases for functions, such as `spawn_enemy` and `apply_damage`.
-- Use action-oriented command class names such as `RocketMaker` and `DamageCalculator`.
+- Use executor-noun command class names such as `RocketMaker`, `DamageCalculator`, and `RenderJobSubmitter`; use verb phrases for ordinary functions.
 - Avoid abbreviations except established domain terms such as `pos`, `vel`, `hp`, and `fps`.
 - Comments should explain why, not restate what the code says.
 

@@ -332,7 +332,7 @@
     {
       "id": "F028",
       "title": "Integrate upstream capabilities and consistent business commands",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "F027"
       ],

@@ -8,6 +8,7 @@
 ┌──────────────────────────────────────────────────────────────────────┐
 │                    Durable project knowledge under docs/                  │
 ├──────────────────────────────────────────────────────────────────────┤
+│ function-list.md             ← Upstream capability inventory       │
 │ product.md + product/*.md     ← Product intent (What)                │
 │ feature-list.json             ← Lightweight work index, loaded often │
 │ + features/F0XX.json          ← Feature details, loaded on demand     │
@@ -52,6 +53,9 @@
 
 ```text
 User expresses a Product need
+   │
+   ▼
+Review/update docs/function-list.md for authorized capability scope
    │
    ▼
 [product-change-standardizer] ──→ [product-spec-elicitor]

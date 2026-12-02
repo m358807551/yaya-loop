@@ -5,6 +5,12 @@ description: Incrementally synchronize an existing three-file Feature plan with 
 
 # Synchronize Feature list
 
+## Capability inventory intake
+
+Read `docs/function-list.md` before Product when present. Follow `methodology/07-document-boundaries.md`: the inventory is upstream business-capability input, not detailed acceptance, implementation status or blanket authorization. Only currently authorized, elaborated Product behavior may become business Features; business Feature sources point to concrete Product clauses. Existing projects without an inventory retain their accepted Product and history. Never regenerate an existing plan merely to adopt an inventory.
+
+Inspect inventory changes as context, but do not create, obsolete or revise a Feature from an inventory-only edit. Require corresponding authorized Product clauses (or an explicitly authorized technical task sourced to design/rules). Surface unelaborated scope for Product refinement first.
+
 Run Feature-list synchronization as the seven-stage workflow defined below.
 
 The core method is to identify source changes through Git diffs against a recorded anchor. Never infer historical change merely by comparing the current Product with the current Feature plan.

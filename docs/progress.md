@@ -2,9 +2,11 @@
 
 ## Current work
 
-No Feature is currently in progress.
+F028 in progress on codex/automated-delivery-defaults. Start and rule snapshot: a8c5d70. Scope: capability intake and consistent frontend/backend command defaults. Existing human-review acceptance remains required. No publication or target-project migration.
 
 ## Progress
+
+- 2026-12-02: Implementing canonical documents, mirrored workflow distributions, templates, Bootstrap, upgrade guidance and compatibility checks. No new dependencies. Prior completion record below is historical.
 
 - F027 completed at `2026-11-26T01:35:16.412537+00:00` after explicit user acceptance, 78 passing repository tests and a final independent review with zero blockers.
 - All 27 planned Features are done. No pending verification, TODOs or placeholders. Changes remain on `codex/automated-delivery-defaults`; no merge, push, tag or publication was performed.

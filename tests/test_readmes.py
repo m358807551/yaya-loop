@@ -38,7 +38,7 @@ class ReadmeInternationalizationTests(unittest.TestCase):
                 "After dozens or hundreds of Features, is the project still maintainable?",
                 "连续开发几十个、几百个 Feature 之后，项目还能不能继续维护？",
             ),
-            ("Product → Feature → Implement", "Product → Feature → Implement"),
+            ("Capability inventory → Product → Feature → Implement", "功能清单 → Product → Feature → 实现"),
             ("**Criterion-level automated acceptance and independent review are required**", "**逐条自动化验收与独立复审**"),
             (
                 "must run in a fresh-context agent or an equivalent independent context",

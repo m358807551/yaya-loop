@@ -5,10 +5,10 @@
 
 ## 1. Core model and project structure
 
-Default to views -> logic -> models. Domain modules may contain these layers; the names describe responsibilities rather than requiring a framework rewrite.
+New backend services must separate views -> logic -> models. Default to top-level views/, logic/ and models/ directories with domain submodules as needed. Existing justified layouts may preserve equivalent responsibility boundaries; this does not authorize a framework rewrite.
 
 - Views parse and validate transport input, resolve caller identity, invoke one top-level business command and map its result to a response. They must not access persistence models directly or own business decisions.
-- Logic owns business rules, orchestration and transaction boundaries. Organize each business action as a command object with one public `do`, `run` or `execute` method, chosen consistently in the project. A command may compose other commands; dependencies and inputs are explicit. Keep HTTP request/response objects out of logic.
+- Logic owns business rules, orchestration and transaction boundaries. Organize each business action as a command object with one public `do()` entry point, consistent with frontend business commands. A command may compose other commands; dependencies and inputs are explicit. Keep HTTP request/response objects out of logic.
 - Models own persistence mapping and focused data access; they must not coordinate business workflows. Logic may call external clients through explicit dependencies.
 - Pure calculations and trivial stateless utilities remain functions. Avoid empty command wrappers or a new class for every database operation. Preserve a justified existing architecture rather than forcing a migration solely to match directory names.
 
@@ -53,3 +53,5 @@ TODO: Business logic in controllers, accidental cascade deletion through ORM rel
 - [The Twelve-Factor App](https://12factor.net/)
 - [Microsoft REST API Guidelines](https://github.com/microsoft/api-guidelines)
 - [Google API Design Guide](https://cloud.google.com/apis/design)
+
+New commands use executor-noun class names, such as `RenderJobSubmitter` rather than `SubmitRenderJob`, with one command class per file. Construct inputs and explicit dependencies per invocation; keep intermediate state on that invocation and never share mutable command state between requests. A justified legacy entry-point convention may remain until migration is authorized.

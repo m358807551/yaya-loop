@@ -80,3 +80,5 @@ When the boundary is unclear, use `product-change-standardizer`; it owns the rou
 ## Document boundaries
 
 See [Product, design and planning boundaries](./07-document-boundaries.md). Read relevant existing design when generating, synchronizing or implementing Features. Technical sources do not authorize new business scope.
+
+The upstream `docs/function-list.md` groups business capabilities before these detailed Product documents. It does not track implementation status or authorize all listed work. Reference relevant inventory groups when elaborating authorized Product scope; existing projects adopt incrementally. See [document boundaries](./07-document-boundaries.md#capability-inventory-before-product).

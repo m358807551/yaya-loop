@@ -42,6 +42,7 @@ This is a mandatory Stage 0–8 workflow. Skipping a stage or its entry gate is 
 4. If `estimated_scope` is `large`, stop and require decomposition through `sync-feature-list`.
 5. Run `git status` and `git branch --show-current`. Stop on `main` or `master`. For a dirty tree, inspect provenance and the recorded Feature baseline. Resume documented changes belonging to the current authorized Feature without discarding or reinitializing them. Preserve unrelated changes; stop and ask if ownership is unclear or changes conflict with this Feature. Never commit, stash, or restore unrelated work without authorization.
 6. Load required context:
+   - `docs/function-list.md` when present, before Product, as capability context only; it is not implementation status or blanket authorization. Missing inventory in an existing project does not block an already-planned Feature. Unelaborated capabilities require Product refinement and incremental planning before implementation;
    - `docs/progress.md`, when present;
    - the selected `docs/features/F0XX.json` in full;
    - `docs/product.md` and every Product module relevant to the Feature;

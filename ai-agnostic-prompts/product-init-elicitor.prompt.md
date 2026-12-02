@@ -8,6 +8,12 @@
 
 # Product initialization elicitor
 
+## Capability inventory intake
+
+Read `docs/function-list.md` before Product when present. Follow `methodology/07-document-boundaries.md`: the inventory is upstream business-capability input, not detailed acceptance, implementation status or blanket authorization. Only currently authorized, elaborated Product behavior may become business Features; business Feature sources point to concrete Product clauses. Existing projects without an inventory retain their accepted Product and history. Never regenerate an existing plan merely to adopt an inventory.
+
+Include grouped capability candidates from confirmed intent in the returned draft. Do not write files or infer authorization for all listed capabilities. The standardizer persists the inventory in document_language before Product.
+
 ## Role
 
 Act as a product-management assistant. Expand the user's short project description into a complete, actionable Product blueprint through structured questions.

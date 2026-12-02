@@ -11,10 +11,22 @@ priority: high
 
 # Product change standardizer
 
+## Capability inventory before Product
+
+The workflow is **capability inventory -> Product elaboration -> incremental Feature planning -> implementation and acceptance**.
+
+- `docs/function-list.md` groups target business capabilities. It is upstream input, not detailed acceptance, technical design, implementation status or blanket authorization.
+- Product remains the detailed business contract for implementation and acceptance. Feature and Progress remain the only execution-status records.
+- Read the inventory before the Product overview when it exists. Load only relevant Product modules and Feature details. Elaborate and plan only the currently authorized scope.
+- Add, remove or change capability scope in the inventory before updating Product; changes only to existing interactions, rules or boundaries update Product directly. Do not infer new scope from implementation.
+- Resolve conflicts between the inventory and accepted Product explicitly; never silently let a broad item override detailed behavior. Reference the relevant inventory group in newly elaborated Product; business Feature sources still point to concrete Product clauses.
+- For a new project, render `methodology/templates/function-list.md.tmpl` in `document_language` from confirmed intent before Product. Elicitors return drafts; the standardizer owns durable writes.
+- For an existing project without an inventory, preserve Product and completed history. During authorized adoption or a capability-scope change, create a scoped inventory from confirmed intent; mark it as partial when appropriate. Its absence does not block already-planned execution or authorize whole-plan regeneration.
+
 ## Non-negotiable rules
 
 1. `docs/product.md` and `docs/product/*.md` are the single source of truth for Product intent.
-2. Every Product change must update Product documents first, synchronize the Feature plan second, and enter implementation only afterward.
+2. Capability-scope changes update the inventory before Product; every Product change updates Product before synchronizing Features and implementation.
 3. This workflow is the only Product writer. Elicitors and sketchers return structured data; this workflow persists it.
 4. Product documents describe **what**, not **how**. Keep current technical design in `docs/design/`, stable principles in Coding Rules, and complete contracts/schema in the existing API/database documentation. Follow project document boundaries in `docs/coding_rules.md` §1.7.
 5. Never make a Product decision on the user's behalf.
@@ -69,6 +81,7 @@ Restate the requested change in one or two sentences. Proceed when the user has 
 Read:
 
 - `docs/methodology-config.json`
+- `docs/function-list.md`, if present, before Product
 - `docs/product.md`, if present
 - all active `docs/product/*.md`, if present
 - `docs/feature-list.json`, if present
@@ -118,12 +131,13 @@ These child workflows follow the same conversation and document-language boundar
 
 This workflow performs all writes:
 
-1. **Initialization:** render the canonical overview and module templates into `document_language`.
-2. **New module:** create `docs/product/NN-<slug>.md` with the next valid dependency-ordered number.
-3. **Existing module:** edit only the affected sections; preserve unrelated content.
-4. **Overview:** update the module inventory and dependencies when they change.
-5. **Change history:** append a dated change and reason to every affected Product file, in `document_language`.
-6. **Placeholders:** pass every `_placeholder_` asset path to the Feature synchronization workflow for registration in Feature notes.
+1. **Inventory:** persist the authorized capability-scope changes first, following the intake contract above.
+2. **Initialization:** render the canonical overview and module templates into `document_language`.
+3. **New module:** create `docs/product/NN-<slug>.md` with the next valid dependency-ordered number.
+4. **Existing module:** edit only the affected sections; preserve unrelated content.
+5. **Overview:** update the module inventory and dependencies when they change.
+6. **Change history:** append a dated change and reason to every affected Product file, in `document_language`.
+7. **Placeholders:** pass every `_placeholder_` asset path to the Feature synchronization workflow for registration in Feature notes.
 
 Before writing, show destructive or foundational changes for a second confirmation. This includes deleting or obsoleting a module, changing the target audience or core loop, or invalidating completed Product behavior.
 
@@ -165,4 +179,4 @@ Ask whether the Product documents are satisfactory and whether the user wants to
 
 Always preserve this order:
 
-**Product documents first → Feature synchronization second → implementation last.**
+**Capability inventory (scope changes) → Product elaboration → incremental Feature synchronization → implementation and acceptance.**

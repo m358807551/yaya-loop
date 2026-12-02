@@ -16,6 +16,7 @@ Do not remove a section merely because it is not currently applicable. Keep its 
 
 ## Required structures
 
+- `function-list.md.tmpl`: grouped business capabilities and scope notes, without implementation status or blanket authorization.
 - `product.md.tmpl`: positioning, target users, core loop, module list, module dependencies, visual direction, audio direction, and change history.
 - `product-module.md.tmpl`: positioning, functional flow, data model, state machine, UI sketch, audio entries, numeric rules, acceptance criteria, edge cases, and change history.
 - `feature-detail.json.tmpl`: `id`, `description`, `acceptance_criteria`, `source`, and `notes`.

@@ -8,7 +8,7 @@ Yaya Loop 是一套面向长期 AI 编程的开发工作流。
 
 它把产品需求拆成大量边界清晰、可以独立验收的 Feature，让 AI 一次只推进一个明确目标；同时通过产品文档、编码规则、自动化验收和独立代码审查，让一次次 AI 编程形成可以长期运行的开发闭环。
 
-**Product → Feature → Implement → Verify → Review → Ship → Next Feature ↺**
+**功能清单 → Product → Feature → 实现 → 验收 → 审查 → 交付 ↺**
 
 当前版本：`v0.2.0`
 
@@ -645,3 +645,7 @@ Yaya Loop 仍然处于早期阶段。
 Product、技术设计、稳定规范、完整契约及执行证据分别维护。已有任务计划采用增量同步，新模块或大重构也不自动重建历史。详见[文档职责](./methodology/07-document-boundaries.md)与[升级说明](./upgrade-notes.md)。
 
 后端默认 `views -> logic -> models`，业务操作采用命令对象。前端对多步骤业务操作使用命令，组件负责展示和交互适配；渲染、简单状态和纯计算保持框架惯用写法。这些变更尚未发布，最近发布版本仍为 v0.2.0。
+
+## 未发布更新：功能清单与统一命令
+
+`docs/function-list.md` 是 Product 的前置能力清单，不代表完成状态，也不是全部开工授权。只细化已授权范围，再增量同步 Feature。新建前后端业务命令采用执行者名词命名、统一 `do()` 入口；后端遵循 views → logic → models 分层。简单函数和局部界面状态无需套命令，既有约定按授权迁移。详见[升级说明](./upgrade-notes.md)。

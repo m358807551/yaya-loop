@@ -45,7 +45,7 @@ Layer 2 also lives in the main `coding_rules.md`. It includes:
 - separation of data and presentation, explicit state machines, layered logic, composition over inheritance, data-driven behavior, pure core rules, dependency injection, and serializable runtime state
 - a pattern selection table
 - anti-patterns such as God Objects, business logic in UI callbacks, pervasive raw singletons, scattered state, premature abstractions, magic values, and long procedural functions
-- organization by feature, single responsibility, minimal entry points, centralized configuration, and avoidance of miscellaneous utility dumping grounds
+- feature-oriented frontend/domain organization and backend views -> logic -> models boundaries, single responsibility, minimal entry points, centralized configuration, and avoidance of miscellaneous utility dumping grounds
 - error handling that distinguishes expected failures from exceptional failures, never silently swallows exceptions, provides an explicit fallback or actionable error when a resource fails to load, and uses assertions to protect invariants that should never be violated
 - measurement before performance optimization
 
@@ -101,7 +101,7 @@ The main `coding_rules.md` should establish stack-independent conventions:
 - Use one term for one concept; do not alternate among `tile`, `cell`, and `block` without a domain distinction.
 - Prefix booleans consistently with `is_`, `has_`, `can_`, or `should_` as appropriate to the language.
 - Use verb phrases for functions, such as `spawn_enemy` or `apply_damage`.
-- Use an action-oriented name for command classes, such as `RocketMaker` or `DamageCalculator`.
+- Use executor-noun command names such as `RocketMaker`, `DamageCalculator`, or `RenderJobSubmitter`, with `do()` for new business commands.
 - Avoid abbreviations except established domain terms such as `pos`, `vel`, `hp`, or `fps`.
 - Comments should explain why, not restate what the code says.
 
@@ -140,3 +140,5 @@ See [Product, design and planning boundaries](./07-document-boundaries.md). Read
 [Backend rules](../coding-rules-library/engines/backend-service.md) default to views -> logic -> models: thin transport adapters, business command objects and focused persistence access. The top-level command owns the transaction and nested commands join it.
 
 [Frontend rules](../coding-rules-library/engines/web-frontend.md) apply commands to coordinated business actions, with UI and API/state adapters at explicit boundaries. Pure calculations, rendering and simple local state do not require command classes. Preserve justified framework conventions; do not force a wholesale rewrite.
+
+New business commands share executor-noun names and a `do()` entry point across frontend and backend, with one command class per file. Simple calculations and local UI state remain idiomatic functions or components. Existing justified conventions require an authorized migration rather than an automatic rewrite. See the rule template and backend/frontend library for ownership boundaries.

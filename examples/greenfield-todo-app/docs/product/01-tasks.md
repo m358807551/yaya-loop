@@ -1,5 +1,7 @@
 # 01-tasks · Todo list
 
+Capability source: [Tasks](../function-list.md#tasks).
+
 ## Module positioning
 
 Own all Todo data and user interactions. This is the MVP's only business module.

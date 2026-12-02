@@ -8,7 +8,7 @@ Yaya Loop is a development workflow for long-running AI-assisted software projec
 
 It breaks Product requirements into small, bounded, independently verifiable Features so an AI works toward one explicit objective at a time. Product documents, Coding Rules, automated acceptance, and independent code review turn those individual sessions into a development loop that can keep running as the project grows.
 
-**Product → Feature → Implement → Verify → Review → Ship → Next Feature ↺**
+**Capability inventory → Product → Feature → Implement → Verify → Review → Ship → Next Feature ↺**
 
 Current release: `v0.2.0`
 
@@ -602,3 +602,7 @@ Already-authorized work starts after the resource plan without another approval.
 Product, design, stable rules, contracts and execution evidence have separate responsibilities. Existing plans use incremental synchronization even for new modules and large refactors; replacement requires explicit authorization. See [document boundaries](./methodology/07-document-boundaries.md) and [upgrade guidance](./upgrade-notes.md).
 
 Backend projects default to `views -> logic -> models`, with business actions in command objects. Frontend commands organize multi-step business actions behind thin UI adapters; rendering, local UI state and pure calculations remain idiomatic framework code. Existing justified architecture is preserved. These changes are unreleased; the latest published version remains v0.2.0.
+
+## Unreleased: capability intake and command consistency
+
+`docs/function-list.md` captures target capabilities before Product elaboration; it is neither implementation status nor blanket authorization. Elaborate only authorized scope, then synchronize Features incrementally. New backend/frontend business commands use executor-noun names and `do()`, with backend views -> logic -> models boundaries. Simple functions and local UI state remain idiomatic; existing conventions require deliberate migration. See [upgrade notes](./upgrade-notes.md).

@@ -8,6 +8,12 @@
 
 An upgrade changes the installed workflow integration. It must not silently rewrite the target project's Product, Feature history, Progress, or project-specific Coding Rules.
 
+## Unreleased · Capability inventory and consistent commands
+
+Adopt `docs/function-list.md` as grouped upstream capability input before Product. It is not implementation status or blanket authorization. Additions/removals/scope changes update it before Product; interaction/rule adjustments update Product directly. Existing projects without it keep their accepted Product, plans and completed history; create a partial inventory from confirmed scope during authorized adoption, without retrospective history rewrites or plan regeneration.
+
+New frontend/backend business commands use executor-noun names, `do()` and one command class per file. Backend boundaries default to top-level views/logic/models with top-level transaction ownership; pure functions and local UI state remain exceptions. Existing justified naming/layout must not be bulk-renamed without authorization. Update installed rules and both workflow distributions together; preserve acceptance_mode, test policy and active Feature rule snapshots. No schema, Hook, published version or automatic target-project upgrade changes.
+
 ## Unreleased · Automated delivery and document boundaries
 
 The latest release remains v0.2.0. This working-tree update does not publish, tag or overwrite a target project's policy automatically.

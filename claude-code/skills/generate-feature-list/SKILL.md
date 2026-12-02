@@ -5,6 +5,10 @@ description: Generate or explicitly regenerate the initial three-file Feature pl
 
 # Generate Feature list
 
+## Capability inventory intake
+
+Read `docs/function-list.md` before Product when present. Follow `methodology/07-document-boundaries.md`: the inventory is upstream business-capability input, not detailed acceptance, implementation status or blanket authorization. Only currently authorized, elaborated Product behavior may become business Features; business Feature sources point to concrete Product clauses. Existing projects without an inventory retain their accepted Product and history. Never regenerate an existing plan merely to adopt an inventory.
+
 ## Purpose and routing boundary
 
 Use this workflow only when:

@@ -112,6 +112,18 @@
 
 Before entering either branch, confirm that `DOCUMENT_LANGUAGE` is loaded from `docs/methodology-config.json`. Pass it explicitly to every elicitor, Skill, or Prompt that may produce durable project knowledge. Internal instruction language does not override the confirmed document language.
 
+## Capability inventory before Product
+
+The workflow is **capability inventory -> Product elaboration -> incremental Feature planning -> implementation and acceptance**.
+
+- `docs/function-list.md` groups target business capabilities. It is upstream input, not detailed acceptance, technical design, implementation status or blanket authorization.
+- Product remains the detailed business contract for implementation and acceptance. Feature and Progress remain the only execution-status records.
+- Read the inventory before the Product overview when it exists. Load only relevant Product modules and Feature details. Elaborate and plan only the currently authorized scope.
+- Add, remove or change capability scope in the inventory before updating Product; changes only to existing interactions, rules or boundaries update Product directly. Do not infer new scope from implementation.
+- Resolve conflicts between the inventory and accepted Product explicitly; never silently let a broad item override detailed behavior. Reference the relevant inventory group in newly elaborated Product; business Feature sources still point to concrete Product clauses.
+- For a new project, render `methodology/templates/function-list.md.tmpl` in `document_language` from confirmed intent before Product. Elicitors return drafts; the standardizer owns durable writes.
+- For an existing project without an inventory, preserve Product and completed history. During authorized adoption or a capability-scope change, create a scoped inventory from confirmed intent; mark it as partial when appropriate. Its absence does not block already-planned execution or authorize whole-plan regeneration.
+
 ### STEP 2a · Greenfield 分支
 
 **目的**：从零和用户一起把项目意图结构化进 `docs/product.md` 和 `docs/product/*.md`，然后拆出 feature-list。
@@ -124,7 +136,7 @@ Before entering either branch, confirm that `DOCUMENT_LANGUAGE` is loaded from `
    - 如果 CLI = claude-code：直接告诉用户「我会触发 `/product-init-elicitor` skill，开始问你一些问题来把想法结构化」。然后调用该 skill。
    - 如果 CLI = other：读 `<KIT>/ai-agnostic-prompts/product-init-elicitor.prompt.md` 全文，按它的提示对用户做结构化访谈。
 
-3. 访谈结束后会得到一个产品总览结构。把它落到磁盘：
+3. 访谈结束后，通过 product-change-standardizer 按已确认范围先写 docs/function-list.md，再写 Product；使用对应模板并遵循 DOCUMENT_LANGUAGE，不把清单当成全量开工授权。准备目录：
    ```bash
    mkdir -p docs/product docs/features
    ```
@@ -369,3 +381,5 @@ STEP 4：按 CLI 类型装 skill/prompt/hook
 STEP 5：烟囱测试 + 验证
 STEP 6：交付总结，把控制权交回用户
 ```
+
+For new backend/frontend projects, install executor-noun business commands with a shared `do()` entry point and one command class per file. Backend views -> logic -> models boundaries and top-level transaction ownership are mandatory; preserve simple functions, local UI state and justified existing conventions. Never silently migrate existing projects or change their acceptance policy.

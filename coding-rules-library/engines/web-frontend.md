@@ -5,7 +5,7 @@
 
 ## 1. Core model and project structure
 
-Default to thin UI adapters over business logic for coordinated user actions. Pages and components render state, collect input and invoke business operations. Multi-step actions such as checkout, form submission with business validation, or bulk editing should use a command object with explicit dependencies and one consistently named entry method (`do`, `run` or `execute`). Keep the business command independent of component instances and DOM APIs; API clients and state adapters sit behind explicit boundaries.
+Default to thin UI adapters over business logic for coordinated user actions. Pages and components render state, collect input and invoke business operations. Multi-step actions such as checkout, form submission with business validation, or bulk editing should use a command object with explicit dependencies and a public `do()` entry point consistent with backend business commands. Keep the business command independent of component instances and DOM APIs; API clients and state adapters sit behind explicit boundaries.
 
 Use commands where they clarify sequencing, failure handling and testability. Local open/close state, input binding, rendering, selectors and pure calculations remain idiomatic components, hooks/composables, stores or functions. Do not wrap every click in a class or import the backend persistence layer into the browser. Server rules and authorization remain authoritative on the server.
 
@@ -52,3 +52,5 @@ TODO: Pervasive `any`, uncancelled fetches inside `useEffect`, props drilling be
 - [React documentation](https://react.dev)
 - [Vue style guide](https://vuejs.org/style-guide/)
 - [Svelte tutorial](https://svelte.dev/tutorial)
+
+New business commands use executor-noun names such as `RenderJobSubmitter` rather than `SubmitRenderJob`, with one command class per file, constructor inputs and explicit dependencies. A justified legacy entry-point convention may remain until migration is authorized.
