@@ -1,0 +1,11 @@
+{
+  "id": "F028",
+  "description": "Adopt the authorized capability inventory workflow and consistent frontend/backend business-command defaults across Kit distributions.",
+  "acceptance_criteria": [
+    "Inventory precedes Product elaboration without authorizing unplanned scope; initialization, change, planning and execution distributions agree",
+    "New backend/frontend commands use executor-noun names and do(), with backend layering and transaction ownership; trivial operations and justified legacy conventions remain bounded exceptions",
+    "Templates, Bootstrap, upgrade notes and examples preserve existing Product, completed Features and acceptance policy; repository checks pass"
+  ],
+  "source": "product/01-product-workflow.md#Upstream capability inventory",
+  "notes": "Also implements product/04-adoption-and-integrations.md#Consistent business-command conventions. Scope explicitly authorized by the user on 2026-12-02. Existing human-review acceptance policy remains binding. No publication or target-project migration authorized."
+}

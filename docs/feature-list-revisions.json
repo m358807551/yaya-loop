@@ -4,10 +4,24 @@
       "revised_at": "2026-11-26T01:32:41.770399+00:00",
       "synced_at_commit": "95c6cb2dc91fc8f192b89562be2d0a7f683b2f70",
       "anchor_commit": "16b50b59aadbdb70cf16b2506c98e5dd505a58bc",
-      "user_intent": "Generalize authorized workflow improvements 1\u20134 and backend/frontend business-command defaults.",
+      "user_intent": "Generalize authorized workflow improvements 1–4 and backend/frontend business-command defaults.",
       "summary": "Added F027; preserved completed F001-F026 history. Implementation verified; completion awaits prior-snapshot human acceptance.",
       "added": [
         "F027"
+      ],
+      "obsoleted": [],
+      "revised_via_new_feature": [],
+      "source_path_updates": [],
+      "depends_on_warnings": []
+    },
+    {
+      "revised_at": "2026-12-02T03:27:06.133312+00:00",
+      "synced_at_commit": "c42d044",
+      "anchor_commit": "95c6cb2dc91fc8f192b89562be2d0a7f683b2f70",
+      "user_intent": "Upstream project capability intake, backend layering and shared business-command conventions.",
+      "summary": "Add F028 for the authorized changes; preserve completed F001-F027. Earlier F027 source changes are already implemented, not duplicated.",
+      "added": [
+        "F028"
       ],
       "obsoleted": [],
       "revised_via_new_feature": [],
