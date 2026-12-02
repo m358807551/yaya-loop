@@ -2,9 +2,12 @@
 
 ## Current work
 
-F028 in progress on codex/automated-delivery-defaults. Start and rule snapshot: a8c5d70. Scope: capability intake and consistent frontend/backend command defaults. Existing human-review acceptance remains required. No publication or target-project migration.
+F028 implementation and independent technical review are complete; awaiting user acceptance under the original human-review policy. Branch: codex/automated-delivery-defaults. Start/rule snapshot: a8c5d70. Implementation: 35b17fe; review repair: cc54003. All 84 repository checks and diff checks pass. No placeholders, remaining TODOs, publication or target-project migration. Keep in_progress until explicit acceptance. See verification/F028.md.
 
 ## Progress
+
+- 2026-12-02: Independent review found and resolved a Bootstrap planning-order conflict; all three suggestions addressed. Final technical review: 0 blockers, 0 suggestions, 4 acceptable. Await final user acceptance; do not reinterpret technical review as human acceptance.
+- Code smell scan: pass (feature: F028, must_fix: 0, suggest: 0, acceptable: 4)
 
 - 2026-12-02: Implementing canonical documents, mirrored workflow distributions, templates, Bootstrap, upgrade guidance and compatibility checks. No new dependencies. Prior completion record below is historical.
 
